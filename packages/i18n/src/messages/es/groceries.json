@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {en # receta} other {en # recetas}}",
     "showMore": "Mostrar más",
     "inYourPantry": "En tu despensa",
-    "offlineDetails": "Los detalles de un alimento se abren cuando vuelvas a estar en línea."
+    "offlineDetails": "Los detalles de un alimento se abren cuando vuelvas a estar en línea.",
+    "photos": {
+      "open": "Añadir desde fotos",
+      "title": "Añadir desde fotos",
+      "intro": "Haz o elige fotos de tu nevera, una estantería, tu compra o un tique. La IA enumera los alimentos que ve y tú eliges cuáles añadir.",
+      "dropzone": "Suelta las fotos aquí",
+      "removePhoto": "Quitar {name}",
+      "analyze": "Buscar alimentos",
+      "analyzing": "Analizando tus fotos…",
+      "failed": "No se pudieron leer las fotos",
+      "noneFound": "No se encontraron alimentos en estas fotos.",
+      "reviewLabel": "Alimentos encontrados en tus fotos",
+      "alreadyKept": "Ya está en tu despensa",
+      "again": "Otras fotos",
+      "addPicked": "{count, plural, =0 {Añadir} one {Añadir # alimento} other {Añadir # alimentos}}",
+      "added": "{count, plural, one {# alimento añadido a tu despensa} other {# alimentos añadidos a tu despensa}}"
+    }
   },
   "panel": {
     "addTitle": "Añadir producto",

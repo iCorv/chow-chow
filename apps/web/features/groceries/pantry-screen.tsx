@@ -5,7 +5,7 @@ import { IngredientIcon } from "@/components/ingredients/ingredient-icon";
 import { IngredientPanel } from "@/components/ingredients/ingredient-panel";
 import { IconActionButton } from "@/components/shared/action-button";
 import { FIELD_STYLE } from "@/features/groceries/lib/grocery-field";
-import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/16/solid";
+import { CameraIcon, MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/16/solid";
 import { Button, InputGroup, Skeleton, TextField } from "@heroui/react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -13,13 +13,14 @@ import { useSpellingRules } from "@norish/shared-react/config";
 import { useOnTheList, usePantryField, usePantryQuery } from "@norish/shared-react/groceries";
 import { useIngredientIcons, usePantryCatalogue } from "@norish/shared-react/ingredients";
 import { useConnectivity } from "@norish/shared-react/offline/react";
-import { useHiddenItemVisibility } from "@norish/shared-react/reader";
+import { useHiddenItemVisibility, usePermissions } from "@norish/shared-react/reader";
 import { PANTRY_INGREDIENT_NAME_MAX_LENGTH } from "@norish/shared/contracts/zod";
 import { foldName } from "@norish/shared/lib/fold-name";
 import { ingredientDisplayName } from "@norish/shared/lib/ingredient-names";
 import { searchPantry } from "@norish/shared/lib/pantry";
 
 import { FromYourRecipes } from "./components/pantry/from-your-recipes";
+import { PantryFromPhotos } from "./components/pantry/pantry-from-photos";
 import { PutOnTheList, usePutOnTheList } from "./components/pantry/put-on-the-list";
 
 /**
@@ -45,6 +46,8 @@ export function PantryScreen() {
   const putOnTheList = usePutOnTheList();
   const { draft, setDraft, typed, canAdd, keep: keepFood } = usePantryField(items, locale, rules);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [photosOpen, setPhotosOpen] = useState(false);
+  const isAIEnabled = usePermissions((p) => p.isAIEnabled);
   const fieldRef = useRef<HTMLInputElement>(null);
   const keptIds = new Set(items.map((item) => item.ingredientId));
   const { matches } = usePantryCatalogue(typed, locale, keptIds);
@@ -90,7 +93,19 @@ export function PantryScreen() {
                 }
               }}
             />
-            <InputGroup.Suffix className="pr-2">
+            <InputGroup.Suffix className="flex gap-1 pr-2">
+              {isAIEnabled && !isOffline ? (
+                <Button
+                  isIconOnly
+                  aria-label={t("photos.open")}
+                  data-testid="pantry-from-photos"
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => setPhotosOpen(true)}
+                >
+                  <CameraIcon className="size-4" />
+                </Button>
+              ) : null}
               <Button
                 isIconOnly
                 aria-label={t("add")}
@@ -219,6 +234,15 @@ export function PantryScreen() {
         open={openId !== null}
         onClose={() => setOpenId(null)}
       />
+
+      {isAIEnabled ? (
+        <PantryFromPhotos
+          isOpen={photosOpen}
+          items={items}
+          rules={rules}
+          onOpenChange={setPhotosOpen}
+        />
+      ) : null}
     </div>
   );
 }

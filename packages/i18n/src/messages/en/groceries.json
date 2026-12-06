@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {in # recipe} other {in # recipes}}",
     "showMore": "Show more",
     "inYourPantry": "In your pantry",
-    "offlineDetails": "A food's details open when you're back online."
+    "offlineDetails": "A food's details open when you're back online.",
+    "photos": {
+      "open": "Add from photos",
+      "title": "Add from photos",
+      "intro": "Take or pick photos of your fridge, a shelf, your shopping or a receipt. AI lists the foods it sees, and you choose which to add.",
+      "dropzone": "Drop photos here",
+      "removePhoto": "Remove {name}",
+      "analyze": "Find foods",
+      "analyzing": "Looking at your photos…",
+      "failed": "Could not read the photos",
+      "noneFound": "No foods found in these photos.",
+      "reviewLabel": "Foods found in your photos",
+      "alreadyKept": "Already in your pantry",
+      "again": "Other photos",
+      "addPicked": "{count, plural, =0 {Add} one {Add # food} other {Add # foods}}",
+      "added": "{count, plural, one {# food added to your pantry} other {# foods added to your pantry}}"
+    }
   },
   "panel": {
     "addTitle": "Add Grocery",

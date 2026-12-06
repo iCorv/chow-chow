@@ -1,7 +1,8 @@
 import { TRPCError } from "@trpc/server";
 
 import type { PantryIngredientDto, PantrySuggestionDto } from "@norish/shared/contracts";
-import { assertHouseholdAccess } from "@norish/auth/permissions";
+import { assertHouseholdAccess, isAIEnabled } from "@norish/auth/permissions";
+import { SERVER_CONFIG } from "@norish/config/env-config-server";
 import {
   deletePantryIngredient,
   getPantryIngredientOwnerId,
@@ -9,12 +10,17 @@ import {
   listPantrySuggestions,
 } from "@norish/db/repositories/pantry";
 import { addPickedToPantry, addToPantry } from "@norish/shared-server/ingredients/pantry";
+import { detectPantryFoods } from "@norish/shared-server/ingredients/pantry-photos";
 import { trpcLogger as log } from "@norish/shared-server/logger";
 import { pantry } from "@norish/shared-server/realtime/pantry";
+import { ALLOWED_OCR_MIME_SET, MAX_OCR_FILES } from "@norish/shared/contracts";
 import {
   PantryIngredientAddSchema,
   PantryIngredientRemoveSchema,
 } from "@norish/shared/contracts/zod";
+
+import type { UploadedFile } from "../../form-data";
+import { formDataInputSchema, isUploadedFile } from "../../form-data";
 
 import { authedProcedure } from "../../middleware";
 import { router } from "../../trpc";
@@ -77,9 +83,63 @@ const remove = authedProcedure
     return input.id;
   });
 
+/**
+ * Read which foods the uploaded photos show, for the member to review before keeping any:
+ * nothing is written here. Each name the member keeps goes through `add`, so it resolves
+ * to a food exactly as a typed name does.
+ */
+const detectFromPhotos = authedProcedure
+  .input(formDataInputSchema)
+  .mutation(async ({ ctx, input }): Promise<{ names: string[] }> => {
+    if (!(await isAIEnabled())) {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "AI features are disabled" });
+    }
+
+    const uploads: UploadedFile[] = [];
+
+    input.forEach((value, key) => {
+      if (key.startsWith("file") && isUploadedFile(value)) uploads.push(value);
+    });
+
+    if (uploads.length === 0) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "No photos provided" });
+    }
+    if (uploads.length > MAX_OCR_FILES) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: `At most ${MAX_OCR_FILES} photos` });
+    }
+    for (const file of uploads) {
+      if (!ALLOWED_OCR_MIME_SET.has(file.type)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: `Unsupported photo type: ${file.type}` });
+      }
+      if (file.size > SERVER_CONFIG.MAX_IMAGE_FILE_SIZE) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Photo too large" });
+      }
+    }
+
+    const images = await Promise.all(
+      uploads.map(async (file) => ({
+        data: Buffer.from(await file.arrayBuffer()).toString("base64"),
+        mimeType: file.type,
+      }))
+    );
+
+    log.info({ userId: ctx.user.id, photoCount: images.length }, "Detecting pantry foods from photos");
+
+    try {
+      return { names: await detectPantryFoods(images) };
+    } catch (err) {
+      log.warn({ err, userId: ctx.user.id }, "Pantry photo detection failed");
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Could not read the photos. Please try again.",
+      });
+    }
+  });
+
 export const pantryProcedures = router({
   list,
   suggestions,
   add,
   remove,
+  detectFromPhotos,
 });

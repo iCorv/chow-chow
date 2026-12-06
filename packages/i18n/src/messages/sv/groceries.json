@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {i # recept} other {i # recept}}",
     "showMore": "Visa fler",
     "inYourPantry": "I ditt skafferi",
-    "offlineDetails": "Du kan öppna livsmedlets detaljer när du är online igen."
+    "offlineDetails": "Du kan öppna livsmedlets detaljer när du är online igen.",
+    "photos": {
+      "open": "Lägg till från foton",
+      "title": "Lägg till från foton",
+      "intro": "Ta eller välj foton av kylen, en hylla, dina inköp eller ett kvitto. AI:n listar livsmedlen den ser, och du väljer vilka som läggs till.",
+      "dropzone": "Släpp foton här",
+      "removePhoto": "Ta bort {name}",
+      "analyze": "Hitta livsmedel",
+      "analyzing": "Tittar på dina foton…",
+      "failed": "Fotona kunde inte läsas",
+      "noneFound": "Inga livsmedel hittades på dessa foton.",
+      "reviewLabel": "Livsmedel hittade på dina foton",
+      "alreadyKept": "Redan i ditt skafferi",
+      "again": "Andra foton",
+      "addPicked": "{count, plural, =0 {Lägg till} one {Lägg till # livsmedel} other {Lägg till # livsmedel}}",
+      "added": "{count, plural, one {# livsmedel tillagt i skafferiet} other {# livsmedel tillagda i skafferiet}}"
+    }
   },
   "panel": {
     "addTitle": "Lägg till vara",

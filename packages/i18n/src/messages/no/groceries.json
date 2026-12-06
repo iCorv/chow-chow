@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {i # oppskrift} other {i # oppskrifter}}",
     "showMore": "Vis flere",
     "inYourPantry": "I spiskammeret ditt",
-    "offlineDetails": "Detaljene for en matvare åpnes når du er tilkoblet igjen."
+    "offlineDetails": "Detaljene for en matvare åpnes når du er tilkoblet igjen.",
+    "photos": {
+      "open": "Legg til fra bilder",
+      "title": "Legg til fra bilder",
+      "intro": "Ta eller velg bilder av kjøleskapet, en hylle, handlingen eller en kvittering. KI-en lister matvarene den ser, og du velger hvilke som legges til.",
+      "dropzone": "Slipp bilder her",
+      "removePhoto": "Fjern {name}",
+      "analyze": "Finn matvarer",
+      "analyzing": "Ser på bildene dine…",
+      "failed": "Kunne ikke lese bildene",
+      "noneFound": "Fant ingen matvarer på disse bildene.",
+      "reviewLabel": "Matvarer funnet på bildene dine",
+      "alreadyKept": "Allerede i spiskammeret ditt",
+      "again": "Andre bilder",
+      "addPicked": "{count, plural, =0 {Legg til} one {Legg til # matvare} other {Legg til # matvarer}}",
+      "added": "{count, plural, one {# matvare lagt til i spiskammeret} other {# matvarer lagt til i spiskammeret}}"
+    }
   },
   "panel": {
     "addTitle": "Legg til handlevare",

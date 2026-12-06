@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {dans # recette} other {dans # recettes}}",
     "showMore": "Afficher plus",
     "inYourPantry": "Dans votre garde-manger",
-    "offlineDetails": "Le détail d'un aliment s'ouvre une fois de retour en ligne."
+    "offlineDetails": "Le détail d'un aliment s'ouvre une fois de retour en ligne.",
+    "photos": {
+      "open": "Ajouter depuis des photos",
+      "title": "Ajouter depuis des photos",
+      "intro": "Prenez ou choisissez des photos de votre frigo, d'une étagère, de vos courses ou d'un ticket de caisse. L'IA liste les aliments qu'elle voit, et vous choisissez lesquels ajouter.",
+      "dropzone": "Déposez des photos ici",
+      "removePhoto": "Retirer {name}",
+      "analyze": "Trouver les aliments",
+      "analyzing": "Analyse de vos photos…",
+      "failed": "Impossible de lire les photos",
+      "noneFound": "Aucun aliment trouvé sur ces photos.",
+      "reviewLabel": "Aliments trouvés sur vos photos",
+      "alreadyKept": "Déjà dans votre garde-manger",
+      "again": "Autres photos",
+      "addPicked": "{count, plural, =0 {Ajouter} one {Ajouter # aliment} other {Ajouter # aliments}}",
+      "added": "{count, plural, one {# aliment ajouté à votre garde-manger} other {# aliments ajoutés à votre garde-manger}}"
+    }
   },
   "panel": {
     "addTitle": "Ajouter un article",

@@ -19,6 +19,7 @@ import { useReportDirty } from "../../hooks/use-report-dirty";
 const PROMPT_FIELDS = [
   { key: "recipeExtraction", rows: 6 },
   { key: "imageExtraction", rows: 6 },
+  { key: "pantryDetection", rows: 6 },
   { key: "unitConversion", rows: 4 },
   { key: "nutritionEstimation", rows: 6 },
   { key: "autoTagging", rows: 6 },

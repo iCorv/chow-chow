@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {in # Rezept} other {in # Rezepten}}",
     "showMore": "Mehr anzeigen",
     "inYourPantry": "In Ihrer Vorratskammer",
-    "offlineDetails": "Die Details eines Lebensmittels öffnen sich, sobald Sie wieder online sind."
+    "offlineDetails": "Die Details eines Lebensmittels öffnen sich, sobald Sie wieder online sind.",
+    "photos": {
+      "open": "Aus Fotos hinzufügen",
+      "title": "Aus Fotos hinzufügen",
+      "intro": "Fotografieren Sie Kühlschrank, Regal, Einkauf oder Kassenbon oder wählen Sie Fotos aus. Die KI listet die erkannten Lebensmittel auf, und Sie wählen, welche hinzugefügt werden.",
+      "dropzone": "Fotos hier ablegen",
+      "removePhoto": "{name} entfernen",
+      "analyze": "Lebensmittel erkennen",
+      "analyzing": "Ihre Fotos werden ausgewertet…",
+      "failed": "Die Fotos konnten nicht gelesen werden",
+      "noneFound": "Auf diesen Fotos wurden keine Lebensmittel gefunden.",
+      "reviewLabel": "Auf Ihren Fotos gefundene Lebensmittel",
+      "alreadyKept": "Schon in Ihrer Vorratskammer",
+      "again": "Andere Fotos",
+      "addPicked": "{count, plural, =0 {Hinzufügen} one {# Lebensmittel hinzufügen} other {# Lebensmittel hinzufügen}}",
+      "added": "{count, plural, one {# Lebensmittel zur Vorratskammer hinzugefügt} other {# Lebensmittel zur Vorratskammer hinzugefügt}}"
+    }
   },
   "panel": {
     "addTitle": "Einkauf hinzufügen",

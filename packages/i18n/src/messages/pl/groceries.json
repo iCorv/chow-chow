@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {w # przepisie} few {w # przepisach} many {w # przepisach} other {w # przepisu}}",
     "showMore": "Pokaż więcej",
     "inYourPantry": "W Twojej spiżarni",
-    "offlineDetails": "Szczegóły produktu otworzą się po powrocie do sieci."
+    "offlineDetails": "Szczegóły produktu otworzą się po powrocie do sieci.",
+    "photos": {
+      "open": "Dodaj ze zdjęć",
+      "title": "Dodaj ze zdjęć",
+      "intro": "Zrób lub wybierz zdjęcia lodówki, półki, zakupów lub paragonu. AI wymieni produkty, które widzi, a Ty wybierzesz, które dodać.",
+      "dropzone": "Upuść zdjęcia tutaj",
+      "removePhoto": "Usuń {name}",
+      "analyze": "Znajdź produkty",
+      "analyzing": "Analizuję Twoje zdjęcia…",
+      "failed": "Nie udało się odczytać zdjęć",
+      "noneFound": "Na tych zdjęciach nie znaleziono produktów.",
+      "reviewLabel": "Produkty znalezione na zdjęciach",
+      "alreadyKept": "Już w Twojej spiżarni",
+      "again": "Inne zdjęcia",
+      "addPicked": "{count, plural, =0 {Dodaj} one {Dodaj # produkt} few {Dodaj # produkty} many {Dodaj # produktów} other {Dodaj # produktu}}",
+      "added": "{count, plural, one {Dodano # produkt do spiżarni} few {Dodano # produkty do spiżarni} many {Dodano # produktów do spiżarni} other {Dodano # produktu do spiżarni}}"
+    }
   },
   "panel": {
     "addTitle": "Dodaj zakup",

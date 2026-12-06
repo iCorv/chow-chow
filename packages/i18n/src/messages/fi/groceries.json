@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {# reseptissä} other {# reseptissä}}",
     "showMore": "Näytä lisää",
     "inYourPantry": "Ruokakomerossasi",
-    "offlineDetails": "Ruoan tiedot avautuvat, kun olet taas verkossa."
+    "offlineDetails": "Ruoan tiedot avautuvat, kun olet taas verkossa.",
+    "photos": {
+      "open": "Lisää kuvista",
+      "title": "Lisää kuvista",
+      "intro": "Ota tai valitse kuvia jääkaapista, hyllystä, ostoksista tai kuitista. Tekoäly luettelee näkemänsä ruoat, ja sinä valitset lisättävät.",
+      "dropzone": "Pudota kuvat tähän",
+      "removePhoto": "Poista {name}",
+      "analyze": "Etsi ruokia",
+      "analyzing": "Kuvia tarkastellaan…",
+      "failed": "Kuvia ei voitu lukea",
+      "noneFound": "Näistä kuvista ei löytynyt ruokia.",
+      "reviewLabel": "Kuvistasi löytyneet ruoat",
+      "alreadyKept": "Jo ruokavarastossasi",
+      "again": "Muut kuvat",
+      "addPicked": "{count, plural, =0 {Lisää} one {Lisää # ruoka} other {Lisää # ruokaa}}",
+      "added": "{count, plural, one {# ruoka lisätty ruokavarastoon} other {# ruokaa lisätty ruokavarastoon}}"
+    }
   },
   "panel": {
     "addTitle": "Lisää ostos",

@@ -14,12 +14,13 @@ import {
   createMockHousehold,
   createMockUser,
 } from "../calendar/test-utils";
-import { assertHouseholdAccess } from "../mocks/permissions";
+import { assertHouseholdAccess, isAIEnabled } from "../mocks/permissions";
 import { pantry } from "../mocks/realtime/pantry";
 
-const { addToPantry, addPickedToPantry } = vi.hoisted(() => ({
+const { addToPantry, addPickedToPantry, detectPantryFoods } = vi.hoisted(() => ({
   addToPantry: vi.fn(),
   addPickedToPantry: vi.fn(),
+  detectPantryFoods: vi.fn(),
 }));
 const pantryRepository = vi.hoisted(() => ({
   deletePantryIngredient: vi.fn(),
@@ -31,6 +32,13 @@ const pantryRepository = vi.hoisted(() => ({
 vi.mock("@norish/db/repositories/pantry", () => pantryRepository);
 // Resolving the typed name is the resolver's; what is pinned here is the procedure.
 vi.mock("@norish/shared-server/ingredients/pantry", () => ({ addToPantry, addPickedToPantry }));
+vi.mock("@norish/shared-server/ingredients/pantry-photos", () => ({ detectPantryFoods }));
+vi.mock("@norish/config/env-config-server", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@norish/config/env-config-server")>();
+
+  // A small upload limit, so the size refusal needs no 10 MB photo.
+  return { ...actual, SERVER_CONFIG: { ...actual.SERVER_CONFIG, MAX_IMAGE_FILE_SIZE: 1024 } };
+});
 vi.mock("@norish/auth/permissions", () => import("../mocks/permissions"));
 vi.mock("@norish/shared-server/realtime/pantry", () => import("../mocks/realtime/pantry"));
 vi.mock("@norish/shared-server/logger", () => ({
@@ -198,5 +206,64 @@ describe("the Pantry", () => {
     await expect(caller.remove({ id: OLIVE })).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect(pantryRepository.deletePantryIngredient).not.toHaveBeenCalled();
     expect(pantry.publish).not.toHaveBeenCalled();
+  });
+
+  describe("detectFromPhotos", () => {
+    const photo = (type = "image/jpeg", bytes = 3) =>
+      new File([new Uint8Array(bytes).fill(104)], "fridge.jpg", { type });
+    const form = (...files: File[]) => {
+      const data = new FormData();
+
+      files.forEach((file, i) => data.append(`file${i}`, file));
+
+      return data;
+    };
+
+    beforeEach(() => {
+      isAIEnabled.mockResolvedValue(true);
+      detectPantryFoods.mockReset().mockResolvedValue(["milk", "egg"]);
+      // Earlier tests in this file added and announced; these must see only their own calls.
+      addToPantry.mockClear();
+      vi.mocked(pantry.publish).mockClear();
+    });
+
+    it("answers the foods the photos show, writing nothing", async () => {
+      await expect(caller.detectFromPhotos(form(photo(), photo("image/png")))).resolves.toEqual({
+        names: ["milk", "egg"],
+      });
+      expect(detectPantryFoods).toHaveBeenCalledWith([
+        { data: Buffer.from("hhh").toString("base64"), mimeType: "image/jpeg" },
+        { data: Buffer.from("hhh").toString("base64"), mimeType: "image/png" },
+      ]);
+      expect(addToPantry).not.toHaveBeenCalled();
+      expect(pantry.publish).not.toHaveBeenCalled();
+    });
+
+    it("refuses while AI is off", async () => {
+      isAIEnabled.mockResolvedValue(false);
+
+      await expect(caller.detectFromPhotos(form(photo()))).rejects.toMatchObject({
+        code: "PRECONDITION_FAILED",
+      });
+      expect(detectPantryFoods).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["no photos", () => form()],
+      ["an unsupported type", () => form(photo("image/gif"))],
+      ["a photo over the size limit", () => form(photo("image/jpeg", 2048))],
+      ["more photos than an import takes", () => form(...Array.from({ length: 11 }, () => photo()))],
+    ])("refuses %s", async (_label, input) => {
+      await expect(caller.detectFromPhotos(input())).rejects.toBeInstanceOf(TRPCError);
+      expect(detectPantryFoods).not.toHaveBeenCalled();
+    });
+
+    it("reports a failed AI request as one the member can retry", async () => {
+      detectPantryFoods.mockRejectedValue(new Error("provider down"));
+
+      await expect(caller.detectFromPhotos(form(photo()))).rejects.toMatchObject({
+        code: "INTERNAL_SERVER_ERROR",
+      });
+    });
   });
 });

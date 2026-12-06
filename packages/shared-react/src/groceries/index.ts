@@ -37,6 +37,7 @@ export { mergePantryAdded, mergePantryRemoved } from "./pantry-merge";
 export { useAisleChoice } from "./use-aisle-choice";
 export { useAddAtOnce } from "./use-add-at-once";
 export { useGroceriesMutations } from "./use-groceries-mutations";
+export { usePantryPhotoDetection } from "./use-pantry-photo-detection";
 export {
   useGroceriesQuery,
   useGroceryFor,

@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {in # recept} other {in # recepten}}",
     "showMore": "Meer tonen",
     "inYourPantry": "In je voorraadkast",
-    "offlineDetails": "De details van een product openen weer als je online bent."
+    "offlineDetails": "De details van een product openen weer als je online bent.",
+    "photos": {
+      "open": "Toevoegen vanuit foto's",
+      "title": "Toevoegen vanuit foto's",
+      "intro": "Maak of kies foto's van je koelkast, een plank, je boodschappen of een kassabon. AI noemt de etenswaren die het ziet, en jij kiest wat je toevoegt.",
+      "dropzone": "Zet foto's hier neer",
+      "removePhoto": "{name} verwijderen",
+      "analyze": "Etenswaren zoeken",
+      "analyzing": "Je foto's worden bekeken…",
+      "failed": "De foto's konden niet worden gelezen",
+      "noneFound": "Geen etenswaren gevonden op deze foto's.",
+      "reviewLabel": "Gevonden op je foto's",
+      "alreadyKept": "Al in je voorraadkast",
+      "again": "Andere foto's",
+      "addPicked": "{count, plural, =0 {Toevoegen} one {# product toevoegen} other {# producten toevoegen}}",
+      "added": "{count, plural, one {# product aan je voorraadkast toegevoegd} other {# producten aan je voorraadkast toegevoegd}}"
+    }
   },
   "panel": {
     "addTitle": "Boodschap toevoegen",

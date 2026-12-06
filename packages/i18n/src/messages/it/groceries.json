@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {in # ricetta} other {in # ricette}}",
     "showMore": "Mostra altri",
     "inYourPantry": "Nella tua dispensa",
-    "offlineDetails": "I dettagli di un alimento si aprono quando torni online."
+    "offlineDetails": "I dettagli di un alimento si aprono quando torni online.",
+    "photos": {
+      "open": "Aggiungi da foto",
+      "title": "Aggiungi da foto",
+      "intro": "Scatta o scegli foto del frigo, di uno scaffale, della spesa o di uno scontrino. L'IA elenca gli alimenti che vede e tu scegli quali aggiungere.",
+      "dropzone": "Trascina qui le foto",
+      "removePhoto": "Rimuovi {name}",
+      "analyze": "Trova alimenti",
+      "analyzing": "Analisi delle foto…",
+      "failed": "Impossibile leggere le foto",
+      "noneFound": "Nessun alimento trovato in queste foto.",
+      "reviewLabel": "Alimenti trovati nelle tue foto",
+      "alreadyKept": "Già nella tua dispensa",
+      "again": "Altre foto",
+      "addPicked": "{count, plural, =0 {Aggiungi} one {Aggiungi # alimento} other {Aggiungi # alimenti}}",
+      "added": "{count, plural, one {# alimento aggiunto alla dispensa} other {# alimenti aggiunti alla dispensa}}"
+    }
   },
   "panel": {
     "addTitle": "Aggiungi articolo",

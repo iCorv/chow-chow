@@ -107,7 +107,23 @@
     "inRecipes": "{count, plural, one {i # opskrift} other {i # opskrifter}}",
     "showMore": "Vis flere",
     "inYourPantry": "I dit spisekammer",
-    "offlineDetails": "En madvares detaljer åbner, når du er online igen."
+    "offlineDetails": "En madvares detaljer åbner, når du er online igen.",
+    "photos": {
+      "open": "Tilføj fra fotos",
+      "title": "Tilføj fra fotos",
+      "intro": "Tag eller vælg fotos af køleskabet, en hylde, dine indkøb eller en kvittering. AI'en lister de fødevarer, den ser, og du vælger, hvilke der tilføjes.",
+      "dropzone": "Slip fotos her",
+      "removePhoto": "Fjern {name}",
+      "analyze": "Find fødevarer",
+      "analyzing": "Kigger på dine fotos…",
+      "failed": "Fotoene kunne ikke læses",
+      "noneFound": "Ingen fødevarer fundet på disse fotos.",
+      "reviewLabel": "Fødevarer fundet på dine fotos",
+      "alreadyKept": "Allerede i dit spisekammer",
+      "again": "Andre fotos",
+      "addPicked": "{count, plural, =0 {Tilføj} one {Tilføj # fødevare} other {Tilføj # fødevarer}}",
+      "added": "{count, plural, one {# fødevare tilføjet til dit spisekammer} other {# fødevarer tilføjet til dit spisekammer}}"
+    }
   },
   "panel": {
     "addTitle": "Tilføj indkøbsvare",
