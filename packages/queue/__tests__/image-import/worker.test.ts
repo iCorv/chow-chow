@@ -14,6 +14,8 @@ const publishRecipe = vi.fn(async () => undefined);
 const extractRecipeFromImages = vi.fn();
 const saveImageBytes = vi.fn();
 const dishColorForImageUrl = vi.fn();
+const enrichRecipe = vi.fn();
+const announceUsableRecipe = vi.fn(async () => undefined);
 
 vi.mock("@norish/db", () => ({
   addRecipeImages,
@@ -65,6 +67,9 @@ vi.mock("@norish/shared-server/logger", () => ({
   createLogger: () => ({ info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
 
+vi.mock("../../src/enrichment/coordinator", () => ({ enrichRecipe }));
+vi.mock("../../src/enrichment/announce", () => ({ announceUsableRecipe }));
+
 vi.mock("@norish/shared-server/media/storage", () => ({
   deleteRecipeImagesDir: vi.fn(),
   saveImageBytes,
@@ -108,14 +113,17 @@ describe("processImageImportJob", () => {
     dashboardRecipe.mockResolvedValue({ id: "recipe-123", name: "Extracted Recipe" });
     saveImageBytes.mockResolvedValue("/recipes/recipe-123/uploaded.jpg");
     dishColorForImageUrl.mockResolvedValue("#5a3c21");
+    enrichRecipe.mockReset();
+    enrichRecipe.mockResolvedValue([{ kind: "image-generation", status: "queued" }]);
+    announceUsableRecipe.mockClear();
+    saveImageBytes.mockClear();
+    addRecipeImages.mockClear();
+    updateRecipeDishColor.mockClear();
   });
 
-  it("passes the job recipeId through extraction and image persistence", async () => {
-    const { processImageImportJob } = await import("../../src/image-import/worker");
-    const updateData = vi.fn();
-
-    await processImageImportJob({
-      id: "job-1",
+  function imageJob(id: string, updateData = vi.fn()): Job<ImageImportJobData> {
+    return {
+      id,
       attemptsMade: 0,
       opts: {},
       updateData,
@@ -132,7 +140,14 @@ describe("processImageImportJob", () => {
           },
         ],
       },
-    } as any);
+    } as unknown as Job<ImageImportJobData>;
+  }
+
+  it("passes the job recipeId through extraction and saves the recipe", async () => {
+    const { processImageImportJob } = await import("../../src/image-import/worker");
+    const updateData = vi.fn();
+
+    await processImageImportJob(imageJob("job-1", updateData));
 
     expect(extractRecipeFromImages).toHaveBeenCalledWith("recipe-123", expect.any(Array), [
       "Breakfast",
@@ -143,10 +158,6 @@ describe("processImageImportJob", () => {
       "user-1",
       expect.objectContaining({ id: "recipe-123", name: "Extracted Recipe" })
     );
-    expect(saveImageBytes).toHaveBeenCalledWith(expect.any(Buffer), "recipe-123");
-    expect(addRecipeImages).toHaveBeenCalledWith("recipe-123", [
-      { image: "/recipes/recipe-123/uploaded.jpg", order: 0 },
-    ]);
     // The finished job is retained without the uploaded images.
     expect(updateData).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -155,30 +166,52 @@ describe("processImageImportJob", () => {
     );
   });
 
-  it("stores the Dish Colour extracted from the saved image (vision path)", async () => {
+  it("never uses an uploaded file as the recipe picture", async () => {
     const { processImageImportJob } = await import("../../src/image-import/worker");
 
-    await processImageImportJob({
-      id: "job-2",
-      attemptsMade: 0,
-      opts: {},
-      updateData: vi.fn(),
-      data: {
+    await processImageImportJob(imageJob("job-2"));
+
+    expect(saveImageBytes).not.toHaveBeenCalled();
+    expect(addRecipeImages).not.toHaveBeenCalled();
+    expect(updateRecipeDishColor).not.toHaveBeenCalled();
+  });
+
+  it("requests a generated picture for the new recipe, after announcing it", async () => {
+    const { processImageImportJob } = await import("../../src/image-import/worker");
+
+    await processImageImportJob(imageJob("job-3"));
+
+    expect(enrichRecipe).toHaveBeenCalledWith(
+      {
         recipeId: "recipe-123",
         userId: "user-1",
         householdKey: "household-1",
         householdUserIds: null,
-        files: [
-          {
-            data: Buffer.from("img").toString("base64"),
-            mimeType: "image/jpeg",
-            filename: "recipe.jpg",
-          },
-        ],
       },
-    } as unknown as Job<ImageImportJobData>);
+      { origin: "manual", kind: "image-generation" }
+    );
+    expect(announceUsableRecipe.mock.invocationCallOrder[0]).toBeLessThan(
+      enrichRecipe.mock.invocationCallOrder[0]!
+    );
+  });
 
-    expect(dishColorForImageUrl).toHaveBeenCalledWith("/recipes/recipe-123/uploaded.jpg");
-    expect(updateRecipeDishColor).toHaveBeenCalledWith("recipe-123", "#5a3c21");
+  it("does not generate a picture when the import matched an existing recipe", async () => {
+    createRecipeWithRefs.mockResolvedValue({ status: "existing", recipeId: "recipe-old" });
+    const { processImageImportJob } = await import("../../src/image-import/worker");
+    const updateData = vi.fn();
+
+    await processImageImportJob(imageJob("job-4", updateData));
+
+    expect(enrichRecipe).not.toHaveBeenCalled();
+    expect(updateData).toHaveBeenCalled();
+  });
+
+  it("still succeeds when the picture cannot be requested", async () => {
+    enrichRecipe.mockRejectedValue(new Error("valkey down"));
+    const { processImageImportJob } = await import("../../src/image-import/worker");
+    const updateData = vi.fn();
+
+    await expect(processImageImportJob(imageJob("job-5", updateData))).resolves.toBeUndefined();
+    expect(updateData).toHaveBeenCalled();
   });
 });

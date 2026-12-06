@@ -8,18 +8,18 @@
 import type { Job } from "bullmq";
 
 import type { ImageImportJobData } from "@norish/queue/contracts/job-types";
-import { addRecipeImages, dashboardRecipe, updateRecipeDishColor } from "@norish/db";
+import { dashboardRecipe } from "@norish/db";
 import { listCategoryNamesForViewer } from "@norish/db/repositories/categories";
 import { requireQueueApiHandler } from "@norish/queue/api-handlers";
 import { getRecipePermissionPolicy } from "@norish/shared-server/config/server-config-loader";
 import { createResolvedRecipe } from "@norish/shared-server/ingredients/recipe-lines";
 import { createLogger } from "@norish/shared-server/logger";
-import { dishColorForImageUrl } from "@norish/shared-server/media/dish-color";
-import { deleteRecipeImagesDir, saveImageBytes } from "@norish/shared-server/media/storage";
+import { deleteRecipeImagesDir } from "@norish/shared-server/media/storage";
 import { recipes } from "@norish/shared-server/realtime/recipes";
 
 import { createWorker } from "../create-worker";
 import { announceUsableRecipe } from "../enrichment/announce";
+import { enrichRecipe } from "../enrichment/coordinator";
 import { reportStep } from "../job-steps";
 import { QUEUE_NAMES } from "../queue-names";
 
@@ -66,28 +66,9 @@ export async function processImageImportJob(job: Job<ImageImportJobData>): Promi
     throw new Error("Failed to save imported recipe");
   }
 
-  // Save the first uploaded image as the recipe image
-  if (files.length > 0) {
-    const firstFile = files[0];
-
-    if (!firstFile) {
-      return;
-    }
-
-    try {
-      const imageBytes = Buffer.from(firstFile.data, "base64");
-      const imagePath = await saveImageBytes(imageBytes, recipeId);
-
-      await addRecipeImages(createdId, [{ image: imagePath, order: 0 }]);
-      // Vision imports store their primary image only here, after the
-      // recipe row exists, so the Dish Colour is written the same way.
-      await updateRecipeDishColor(createdId, await dishColorForImageUrl(imagePath));
-      log.debug({ recipeId: createdId }, "Saved first uploaded image as recipe image");
-    } catch (imageError) {
-      // Log but don't fail the import if image saving fails
-      log.warn({ err: imageError, recipeId: createdId }, "Failed to save uploaded image");
-    }
-  }
+  // The uploaded files are the recipe's source, not its picture: a photo of a
+  // cookbook page makes a poor cover. The picture comes from Image Generation
+  // instead (requested below, once the recipe has been announced).
 
   const dashboardDto = await dashboardRecipe(createdId);
 
@@ -111,8 +92,41 @@ export async function processImageImportJob(job: Job<ImageImportJobData>): Promi
   // the same enrichment flow as every other creation path.
   await announceUsableRecipe(created, { userId, householdKey, householdUserIds });
 
-  // A finished import is kept as long as the retention says, but not its
-  // images: they are base64 in the job data and would sit in Valkey with it.
+  // A match to an existing recipe keeps that recipe's picture.
+  if (created.status !== "inserted") {
+    return finishJob(job, files);
+  }
+
+  // Request the picture whatever the automatic Image Generation switch says:
+  // without it an image import would have no picture at all. When the switch
+  // is on, automatic enrollment queues the same kind too; the deterministic
+  // enrichment job id coalesces the two into one generation. Origin "manual"
+  // because the importing user asked for this recipe, so a failure is reported
+  // to them. Skipped without a configured image provider, like the button.
+  try {
+    const [result] = await enrichRecipe(
+      { recipeId: createdId, userId, householdKey, householdUserIds },
+      { origin: "manual", kind: "image-generation" }
+    );
+
+    log.info({ recipeId: createdId, result }, "Requested generated picture for image import");
+  } catch (err) {
+    // The import already succeeded; a missing picture is recoverable with the
+    // Generate Picture action.
+    log.warn({ err, recipeId: createdId }, "Could not request generated picture");
+  }
+
+  await finishJob(job, files);
+}
+
+/**
+ * A finished import is kept as long as the retention says, but not its images:
+ * they are base64 in the job data and would sit in Valkey with it.
+ */
+async function finishJob(
+  job: Job<ImageImportJobData>,
+  files: ImageImportJobData["files"]
+): Promise<void> {
   await job.updateData({ ...job.data, files: files.map((file) => ({ ...file, data: "" })) });
 }
 

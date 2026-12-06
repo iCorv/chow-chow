@@ -1,0 +1,49 @@
+# Fork-only: build the image for the home NAS (x86_64) and push it to GHCR.
+#
+# Upstream's release workflows push to norishapp/* on Docker Hub and build
+# multi-arch; none of that applies to this fork, so they are left alone (they
+# no-op without upstream's secrets) and this one does the single job needed.
+#
+# Trigger: push a tag like v0.27.0-beta-icorv.1, or run it by hand.
+# Result:  ghcr.io/<owner>/norish:<tag>  and  ghcr.io/<owner>/norish:fork-latest
+name: Fork image
+
+on:
+  push:
+    tags: ["v*-icorv.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          image="ghcr.io/${owner}/norish"
+          tag="${GITHUB_REF_NAME//\//-}"
+          echo "tags=${image}:${tag},${image}:fork-latest" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
