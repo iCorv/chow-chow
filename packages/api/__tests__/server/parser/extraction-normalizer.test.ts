@@ -21,6 +21,12 @@ vi.mock("@norish/api/parser/normalize", () => ({
   normalizeRecipeFromJson: vi.fn(),
 }));
 
+const parseImagesMock = vi.hoisted(() => vi.fn());
+
+vi.mock("@norish/api/parser/parsers/images", () => ({
+  parseImages: parseImagesMock,
+}));
+
 vi.mock("@norish/shared-server/config/server-config-loader", () => ({
   getUnits: vi.fn().mockResolvedValue([]),
 }));
@@ -332,6 +338,55 @@ describe("normalizeExtractionOutput - HTML Entity Decoding", () => {
 
     expect(normalize.mock.calls[0]?.[0]).toMatchObject({ video: [video] });
     expect(normalize.mock.calls[1]?.[0]).toMatchObject({ video: undefined });
+  });
+
+  it("hands JSON-LD images to the normalizer ahead of the page's pictures", async () => {
+    const { normalizeRecipeFromJson } = await import("@norish/api/parser/normalize");
+    const normalize = vi.mocked(normalizeRecipeFromJson);
+    const own = [{ "@type": "ImageObject", url: "https://cdn.test/dish.jpg" }];
+
+    normalize.mockClear();
+    normalize.mockResolvedValue({
+      recipeIngredients: [],
+      steps: [],
+      images: [{ image: "/recipes/recipe-123/dish.jpg", order: 0 }],
+    } as unknown as FullRecipeInsertDTO);
+
+    const result = await normalizeExtractionOutput(createValidOutput(), {
+      recipeId: "recipe-123",
+      image: own,
+      imageCandidates: ["https://cdn.test/other-recipe.jpg"],
+      householdCategories: BUILT_IN_CATEGORIES,
+    });
+
+    expect(normalize.mock.calls[0]?.[0]).toMatchObject({ image: own });
+    expect(parseImagesMock).not.toHaveBeenCalled();
+    expect(result?.images).toEqual([{ image: "/recipes/recipe-123/dish.jpg", order: 0 }]);
+  });
+
+  it("falls back to the page's pictures when no JSON-LD image could be fetched", async () => {
+    const { normalizeRecipeFromJson } = await import("@norish/api/parser/normalize");
+    const normalize = vi.mocked(normalizeRecipeFromJson);
+    const fallback = [{ image: "/recipes/recipe-123/og.jpg", order: 0 }];
+
+    normalize.mockClear();
+    normalize.mockResolvedValue({
+      recipeIngredients: [],
+      steps: [],
+      images: [],
+    } as unknown as FullRecipeInsertDTO);
+    parseImagesMock.mockClear();
+    parseImagesMock.mockResolvedValue({ images: fallback });
+
+    const result = await normalizeExtractionOutput(createValidOutput(), {
+      recipeId: "recipe-123",
+      image: [{ "@type": "ImageObject", url: "https://cdn.test/gone.jpg" }],
+      imageCandidates: ["https://cdn.test/og.jpg"],
+      householdCategories: BUILT_IN_CATEGORIES,
+    });
+
+    expect(parseImagesMock).toHaveBeenCalledWith(["https://cdn.test/og.jpg"], "recipe-123");
+    expect(result?.images).toEqual(fallback);
   });
 
   it("reads a heading in the US copy as the metric copy reads it", async () => {

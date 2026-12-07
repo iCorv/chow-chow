@@ -10,6 +10,7 @@ import { decode } from "html-entities";
 import type { RecipeExtractionOutput } from "@norish/api/parser/extraction.schema";
 import type { FullRecipeInsertDTO } from "@norish/shared/contracts/dto/recipe";
 import { normalizeRecipeFromJson } from "@norish/api/parser/normalize";
+import { parseImages } from "@norish/api/parser/parsers/images";
 import { getUnits } from "@norish/shared-server/config/server-config-loader";
 import { aiLogger } from "@norish/shared-server/logger";
 import { sortSourceCategories } from "@norish/shared/lib/category-matcher";
@@ -26,9 +27,10 @@ export interface NormalizeExtractionOptions {
   url?: string;
 
   /**
-   * Image URL or path (for video imports with thumbnails).
+   * Image URL or path (video imports' thumbnails), or the recipe's JSON-LD `image` field.
+   * Leads over the candidates; they are used only when it yields no picture.
    */
-  image?: string;
+  image?: unknown;
 
   /**
    * Image candidates from HTML (for HTML-based imports).
@@ -138,6 +140,11 @@ export async function normalizeExtractionOutput(
     );
 
     return null;
+  }
+
+  // JSON-LD images that could not be fetched: fall back to the page's pictures.
+  if (image && !normalized.images?.length && imageCandidates?.length) {
+    normalized.images = (await parseImages(imageCandidates, recipeId)).images;
   }
 
   // Parse US ingredients and steps
