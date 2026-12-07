@@ -40,7 +40,7 @@ function RecipeCard({ item }: { item: AssistantRecipe }) {
 
   return (
     <NextLink
-      className="bg-surface hover:bg-surface-secondary flex items-start gap-3 rounded-xl p-2 transition-colors"
+      className="bg-surface hover:bg-surface-secondary flex min-w-0 items-start gap-3 rounded-xl p-2 transition-colors"
       data-testid="assistant-recipe"
       href={`/recipes/${recipe.id}`}
     >
@@ -55,7 +55,7 @@ function RecipeCard({ item }: { item: AssistantRecipe }) {
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate font-medium">{recipe.name}</span>
+        <span className="line-clamp-2 font-medium">{recipe.name}</span>
         {reason ? <span className="text-muted line-clamp-2 text-sm">{reason}</span> : null}
         {facts.length ? <span className="text-muted text-xs">{facts.join(" · ")}</span> : null}
       </div>
@@ -68,17 +68,17 @@ function MessageBubble({ message }: { message: ChatMessage }) {
 
   if (message.role === "user") {
     return (
-      <div className="flex flex-col items-end gap-1">
+      <div className="flex min-w-0 flex-col items-end gap-1">
         {message.photos?.length ? (
-          <div className="flex flex-wrap justify-end gap-1">
+          <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
             {message.photos.map((url) => (
               // eslint-disable-next-line @next/next/no-img-element -- a local object URL
-              <img key={url} alt="" className="h-20 w-20 rounded-lg object-cover" src={url} />
+              <img key={url} alt="" className="h-16 w-16 rounded-lg object-cover" src={url} />
             ))}
           </div>
         ) : null}
         <div
-          className={`bg-accent text-accent-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 whitespace-pre-wrap ${message.failed ? "opacity-60" : ""}`}
+          className={`bg-accent text-accent-foreground max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 break-words whitespace-pre-wrap ${message.failed ? "opacity-60" : ""}`}
         >
           {message.text || s.photosOnly}
         </div>
@@ -88,12 +88,12 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   }
 
   return (
-    <div className="flex flex-col gap-2" data-testid="assistant-reply">
-      <div className="prose prose-sm dark:prose-invert bg-surface-secondary max-w-[95%] rounded-2xl rounded-bl-sm px-3 py-2">
+    <div className="flex min-w-0 flex-col gap-2" data-testid="assistant-reply">
+      <div className="prose prose-sm dark:prose-invert bg-surface-secondary max-w-[95%] min-w-0 rounded-2xl rounded-bl-sm px-3 py-2 break-words">
         <ReactMarkdown>{message.text}</ReactMarkdown>
       </div>
       {message.recipes?.length ? (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
           {message.recipes.map((item) => (
             <RecipeCard key={item.recipe.id} item={item} />
           ))}
@@ -181,7 +181,7 @@ export function AssistantScreen() {
 
   if (!isAIEnabled) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
+      <div className="mx-auto w-full max-w-2xl py-6">
         <h1 className="mb-2 text-2xl font-semibold">{s.title}</h1>
         <p className="text-muted">{s.aiOff}</p>
       </div>
@@ -226,17 +226,17 @@ export function AssistantScreen() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-2xl flex-col gap-4 px-4 pt-4 pb-40">
+    <div className="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-2xl min-w-0 flex-col gap-4 pt-4 pb-40">
       <div className="flex items-center gap-2">
-        <h1 className="flex-1 text-2xl font-semibold">{s.title}</h1>
-        <Button size="sm" variant="ghost" onPress={() => setMemoryOpen(true)}>
+        <h1 className="min-w-0 flex-1 truncate text-2xl font-semibold">{s.title}</h1>
+        <Button aria-label={s.memory} size="sm" variant="ghost" onPress={() => setMemoryOpen(true)}>
           <BookmarkIcon className="size-4" />
-          {s.memory}
+          <span className="hidden sm:inline">{s.memory}</span>
         </Button>
         {messages.length ? (
-          <Button size="sm" variant="ghost" onPress={clear}>
+          <Button aria-label={s.newChat} size="sm" variant="ghost" onPress={clear}>
             <ArrowPathIcon className="size-4" />
-            {s.newChat}
+            <span className="hidden sm:inline">{s.newChat}</span>
           </Button>
         ) : null}
       </div>
@@ -254,7 +254,7 @@ export function AssistantScreen() {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-4" data-testid="assistant-messages">
+      <div className="flex min-w-0 flex-col gap-4" data-testid="assistant-messages">
         {messages.map((message) => (
           <MessageBubble key={message.id} message={message} />
         ))}
@@ -285,7 +285,7 @@ export function AssistantScreen() {
               ))}
             </div>
           ) : null}
-          <div className="flex items-end gap-2">
+          <div className="flex min-w-0 items-end gap-2">
             <input
               ref={fileInputRef}
               hidden
@@ -308,7 +308,7 @@ export function AssistantScreen() {
               <PhotoIcon className="size-5" />
             </Button>
             <textarea
-              className="bg-surface-secondary max-h-40 min-h-10 flex-1 resize-none rounded-xl px-3 py-2 outline-none"
+              className="bg-surface-secondary max-h-40 min-h-10 min-w-0 flex-1 resize-none rounded-xl px-3 py-2 text-base outline-none"
               data-testid="assistant-input"
               maxLength={4000}
               placeholder={s.placeholder}
