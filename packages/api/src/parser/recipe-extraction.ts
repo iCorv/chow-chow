@@ -57,6 +57,12 @@ function recipeVideos(
   return pick && pageVideos.includes(pick) ? [{ "@type": "VideoObject", contentUrl: pick }] : [];
 }
 
+function hasImage(image: unknown): boolean {
+  if (Array.isArray(image)) return image.some(Boolean);
+
+  return Boolean(image);
+}
+
 export interface ExtractRecipeWithAIOptions {
   /** Optional source URL of the recipe. */
   url?: string;
@@ -126,9 +132,11 @@ export async function extractRecipeWithAI(
   // Extract image candidates from HTML
   const imageCandidates = extractImageCandidates(source, url);
 
-  // Normalize using shared normalizer
+  // Normalize using shared normalizer. The recipe's own JSON-LD images lead: the page's
+  // pictures also hold other recipes' thumbnails, which no score can tell apart.
   const normalized = await normalizeExtractionOutput(extracted, {
     url,
+    image: hasImage(onlyRecipe?.image) ? onlyRecipe?.image : undefined,
     imageCandidates,
     recipeId,
     videos: recipeVideos(onlyRecipe?.video, extracted.videoUrl, pageVideos),

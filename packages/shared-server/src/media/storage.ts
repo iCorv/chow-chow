@@ -29,7 +29,22 @@ export type ImageCandidate = {
   url: string;
   width?: number;
   height?: number;
+  /**
+   * The photo this candidate is a rendition of, when the page says so: an ImageObject `@id`
+   * with a fragment, such as NYT Cooking's `nyt://image/<id>#superJumbo`. Crops of one photo
+   * share it, so only the largest is kept.
+   */
+  photo?: string;
 };
+
+function photoOf(node: { "@id"?: unknown }): string | undefined {
+  const id = node["@id"];
+
+  if (typeof id !== "string") return undefined;
+  const hash = id.indexOf("#");
+
+  return hash > 0 ? id.slice(0, hash) : undefined;
+}
 
 const RECIPES_BASE_DIR = path.join(SERVER_CONFIG.UPLOADS_DIR, "recipes");
 
@@ -275,7 +290,9 @@ export function normalizeJsonLdImages(imageField: any): ImageCandidate[] {
         return null;
       }
 
-      return { url: href, width, height };
+      const photo = photoOf(node);
+
+      return photo ? { url: href, width, height, photo } : { url: href, width, height };
     }
 
     return null;
@@ -717,15 +734,18 @@ export async function downloadAllImagesFromJsonLd(
   })();
 
   const downloadedUrls: string[] = [];
+  const downloadedPhotos = new Set<string>();
 
-  // Try each candidate in order up to maxImages
+  // Try each candidate in order up to maxImages; the largest rendition of each photo only
   for (const cand of ordered) {
     if (downloadedUrls.length >= maxImages) break;
+    if (cand.photo && downloadedPhotos.has(cand.photo)) continue;
 
     try {
       const webUrl = await downloadImage(cand.url, recipeId);
 
       downloadedUrls.push(webUrl);
+      if (cand.photo) downloadedPhotos.add(cand.photo);
     } catch (_e) {
       // Fail silently and try next
       log.debug({ url: cand.url }, "Failed to download image, trying next");

@@ -152,6 +152,48 @@ describe("extractRecipeWithAI", () => {
 
       expect(sections()[1]).toContain("Comments");
     });
+
+    describe("images", () => {
+      const imageOption = () => mocked.normalizeExtractionOutput.mock.calls[0]?.[1].image;
+      const PHOTO = { "@type": "ImageObject", url: "https://cdn.test/pesto.jpg" };
+
+      beforeEach(() => {
+        mocked.extractImageCandidates.mockReturnValue(["https://cdn.test/other-recipe.jpg"]);
+      });
+
+      it("passes the recipe's own JSON-LD images, which lead over the page's pictures", async () => {
+        await extractRecipeWithAI(PAGE, "recipe-1", {
+          jsonLd: [{ ...RECIPE, image: [PHOTO] }],
+          householdCategories: BUILT_IN_CATEGORIES,
+        });
+
+        expect(imageOption()).toEqual([PHOTO]);
+        expect(mocked.normalizeExtractionOutput.mock.calls[0]?.[1].imageCandidates).toEqual([
+          "https://cdn.test/other-recipe.jpg",
+        ]);
+      });
+
+      it("leaves the page's pictures to choose from when JSON-LD has no image", async () => {
+        await extractRecipeWithAI(PAGE, "recipe-1", {
+          jsonLd: [{ ...RECIPE, image: [] }],
+          householdCategories: BUILT_IN_CATEGORIES,
+        });
+
+        expect(imageOption()).toBeUndefined();
+      });
+
+      it("takes no one recipe's images when the page holds several", async () => {
+        await extractRecipeWithAI(PAGE, "recipe-1", {
+          jsonLd: [
+            { ...RECIPE, image: [PHOTO] },
+            { name: "Other", image: [PHOTO] },
+          ],
+          householdCategories: BUILT_IN_CATEGORIES,
+        });
+
+        expect(imageOption()).toBeUndefined();
+      });
+    });
   });
 
   describe("videos", () => {
