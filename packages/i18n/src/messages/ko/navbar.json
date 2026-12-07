@@ -36,7 +36,8 @@
   "nav": {
     "home": "레시피",
     "calendar": "달력",
-    "groceries": "장보기"
+    "groceries": "장보기",
+    "assistant": "도우미"
   },
   "archiveImporter": {
     "uploading": "업로드 중…",

@@ -1,0 +1,72 @@
+/**
+ * The Assistant's contract with the app. The model only ever acts through an
+ * `AssistantToolbox`, which the caller builds for one signed-in member: every
+ * implementation reads through the same household-scoped, permission-checked
+ * functions the rest of the app uses, so the Assistant sees no more than the member.
+ */
+
+export interface RecipeSearchInput {
+  /** Words to find in titles, descriptions, ingredients and tags. */
+  text?: string;
+  /** Foods the recipes should use. */
+  ingredients?: string[];
+  /** "all": every listed food; "any": at least one. */
+  ingredientMode?: "all" | "any";
+  tags?: string[];
+  categories?: string[];
+  maxMinutes?: number;
+  /** Per serving. Recipes whose calories are unknown are left out when this is set. */
+  maxCalories?: number;
+  /** Only recipes the household's Pantry covers, most covered first. */
+  pantryOnly?: boolean;
+  limit?: number;
+}
+
+export interface RecipeHit {
+  id: string;
+  name: string;
+  description: string | null;
+  totalMinutes: number | null;
+  caloriesPerServing: number | null;
+  tags: string[];
+  categories: string[];
+}
+
+export interface RecipeSearchResult {
+  recipes: RecipeHit[];
+  /** Foods asked for that the household's catalogue does not know. */
+  unknownIngredients: string[];
+  /** Recipes dropped by `maxCalories` because their calories are unknown. */
+  droppedUnknownCalories: number;
+}
+
+export interface RecipeDetail extends RecipeHit {
+  servings: number;
+  ingredients: string[];
+  stepCount: number;
+}
+
+export interface AssistantToolbox {
+  searchRecipes(input: RecipeSearchInput): Promise<RecipeSearchResult>;
+  getRecipe(id: string): Promise<RecipeDetail | null>;
+  listPantry(): Promise<string[]>;
+  listVocabulary(): Promise<{ tags: string[]; categories: string[] }>;
+  remember(text: string): Promise<{ id: string; text: string } | null>;
+  forget(id: string): Promise<boolean>;
+}
+
+export interface AssistantHistoryMessage {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface AssistantPick {
+  recipeId: string;
+  reason: string;
+}
+
+export interface AssistantTurnResult {
+  reply: string;
+  picks: AssistantPick[];
+  memoryChanged: boolean;
+}

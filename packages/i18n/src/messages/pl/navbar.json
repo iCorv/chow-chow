@@ -36,7 +36,8 @@
   "nav": {
     "home": "Przepisy",
     "calendar": "Kalendarz",
-    "groceries": "Zakupy"
+    "groceries": "Zakupy",
+    "assistant": "Asystent"
   },
   "archiveImporter": {
     "uploading": "Przesyłanie…",

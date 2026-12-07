@@ -36,7 +36,8 @@
   "nav": {
     "home": "Рецепти",
     "calendar": "Календар",
-    "groceries": "Покупки"
+    "groceries": "Покупки",
+    "assistant": "Асистент"
   },
   "archiveImporter": {
     "uploading": "Завантаження…",

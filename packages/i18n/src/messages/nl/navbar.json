@@ -36,7 +36,8 @@
   "nav": {
     "home": "Recepten",
     "calendar": "Kalender",
-    "groceries": "Boodschappen"
+    "groceries": "Boodschappen",
+    "assistant": "Assistent"
   },
   "archiveImporter": {
     "uploading": "Uploaden...",

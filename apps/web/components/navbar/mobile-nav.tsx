@@ -12,6 +12,7 @@ import {
   ClipboardDocumentListIcon,
   Cog6ToothIcon,
   HomeIcon,
+  SparklesIcon,
 } from "@heroicons/react/20/solid";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -22,6 +23,7 @@ const TAB_ICONS: Record<string, typeof HomeIcon> = {
   "/": HomeIcon,
   "/groceries": ClipboardDocumentListIcon,
   "/calendar": CalendarDaysIcon,
+  "/assistant": SparklesIcon,
   [SETTINGS_HREF]: Cog6ToothIcon,
 };
 

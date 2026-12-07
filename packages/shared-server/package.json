@@ -40,6 +40,7 @@
     "./ai/enrichment/*": "./src/ai/enrichment/*.ts",
     "./ai/resolution/*": "./src/ai/resolution/*.ts",
     "./ingredients/*": "./src/ingredients/*.ts",
+    "./assistant/*": "./src/assistant/*.ts",
     "./ai/prompts/loader": "./src/ai/prompts/loader.ts",
     "./ai/prompts/overrides": "./src/ai/prompts/overrides.ts",
     "./ai/prompts/sections": "./src/ai/prompts/sections.ts",

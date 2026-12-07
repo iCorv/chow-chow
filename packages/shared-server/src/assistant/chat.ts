@@ -1,0 +1,205 @@
+/**
+ * One Assistant turn: the member's message (and photos) with the conversation so far,
+ * answered by the configured language model calling the household's tools.
+ *
+ * Nothing here reads the database directly: every tool goes through the toolbox the
+ * caller built for the signed-in member.
+ */
+import type { ModelMessage } from "ai";
+import { generateText, stepCountIs, tool } from "ai";
+import { z } from "zod";
+
+import type { AIImage } from "../ai/runtime/runtime";
+import type { AssistantMemory } from "./memory";
+import type {
+  AssistantHistoryMessage,
+  AssistantPick,
+  AssistantToolbox,
+  AssistantTurnResult,
+} from "./types";
+import { AIDisabledError } from "../ai/runtime/errors";
+import { createModelsFromConfig } from "../ai/runtime/providers";
+import { getAIConfig } from "../config/server-config-loader";
+import { aiLogger } from "../logger";
+import { assistantInstructions } from "./prompt";
+
+/** How many model steps (tool rounds) one turn may take. */
+const MAX_STEPS = 10;
+const MAX_PICKS = 6;
+
+const searchInput = z.object({
+  text: z
+    .string()
+    .max(200)
+    .optional()
+    .describe("Words to find in title, description, ingredients, tags"),
+  ingredients: z
+    .array(z.string().max(80))
+    .max(12)
+    .optional()
+    .describe("Foods the recipe should use"),
+  ingredientMode: z.enum(["all", "any"]).optional(),
+  tags: z.array(z.string().max(60)).max(8).optional(),
+  categories: z.array(z.string().max(60)).max(8).optional(),
+  maxMinutes: z.number().int().positive().max(1440).optional(),
+  maxCalories: z.number().int().positive().max(5000).optional().describe("Per serving"),
+  pantryOnly: z.boolean().optional().describe("Only recipes the household's pantry covers"),
+  limit: z.number().int().min(1).max(25).optional(),
+});
+
+export interface AssistantTurnInput {
+  history: readonly AssistantHistoryMessage[];
+  message: string;
+  images: readonly AIImage[];
+  memories: readonly AssistantMemory[];
+  toolbox: AssistantToolbox;
+  now?: Date;
+}
+
+export async function runAssistantTurn(input: AssistantTurnInput): Promise<AssistantTurnResult> {
+  const config = await getAIConfig(true);
+
+  if (!config?.enabled) throw new AIDisabledError();
+
+  const { model, visionModel, providerName } = createModelsFromConfig(config);
+  const { toolbox } = input;
+  // Ids a tool returned this turn: the only ones showRecipes accepts.
+  const seen = new Set<string>();
+  const picks: AssistantPick[] = [];
+  let memoryChanged = false;
+
+  const tools = {
+    searchRecipes: tool({
+      description:
+        "Search the household's recipe library. Returns up to `limit` recipes (default 15) with time, calories per serving, tags and categories.",
+      inputSchema: searchInput,
+      execute: async (args) => {
+        const result = await toolbox.searchRecipes(args);
+
+        for (const r of result.recipes) seen.add(r.id);
+
+        return result;
+      },
+    }),
+    getRecipe: tool({
+      description:
+        "Read one recipe of the library in detail: servings, ingredient lines, calories.",
+      inputSchema: z.object({ id: z.string().max(64) }),
+      execute: async ({ id }) => {
+        const recipe = await toolbox.getRecipe(id);
+
+        if (recipe) seen.add(recipe.id);
+
+        return recipe ?? { error: "No such recipe" };
+      },
+    }),
+    listPantry: tool({
+      description: "The foods the household keeps at home (its Pantry).",
+      inputSchema: z.object({}),
+      execute: async () => ({ foods: await toolbox.listPantry() }),
+    }),
+    listVocabulary: tool({
+      description: "The tag and category names used in the household's library.",
+      inputSchema: z.object({}),
+      execute: async () => toolbox.listVocabulary(),
+    }),
+    showRecipes: tool({
+      description:
+        "Present your recommended recipes to the member as cards, best first. Call once per answer.",
+      inputSchema: z.object({
+        picks: z
+          .array(z.object({ id: z.string().max(64), reason: z.string().max(200) }))
+          .max(MAX_PICKS),
+      }),
+      execute: async ({ picks: chosen }) => {
+        const accepted = chosen.filter((p) => seen.has(p.id));
+
+        picks.splice(
+          0,
+          picks.length,
+          ...accepted.map((p) => ({ recipeId: p.id, reason: p.reason }))
+        );
+
+        return {
+          shown: accepted.length,
+          rejected: chosen.length - accepted.length,
+          note:
+            accepted.length < chosen.length
+              ? "Only ids returned by a search can be shown."
+              : undefined,
+        };
+      },
+    }),
+    remember: tool({
+      description: "Keep one lasting food preference of the household, as one short sentence.",
+      inputSchema: z.object({ text: z.string().min(3).max(300) }),
+      execute: async ({ text }) => {
+        const kept = await toolbox.remember(text);
+
+        if (kept) memoryChanged = true;
+
+        return kept ? { kept: kept.id } : { error: "Memory is full or the text is empty" };
+      },
+    }),
+    forget: tool({
+      description: "Forget one item of the household memory, by its id.",
+      inputSchema: z.object({ id: z.string().max(64) }),
+      execute: async ({ id }) => {
+        const forgotten = await toolbox.forget(id);
+
+        if (forgotten) memoryChanged = true;
+
+        return { forgotten };
+      },
+    }),
+  };
+
+  const messages: ModelMessage[] = [
+    ...input.history.map((m): ModelMessage =>
+      m.role === "user" ? { role: "user", content: m.text } : { role: "assistant", content: m.text }
+    ),
+    {
+      role: "user",
+      content: [
+        { type: "text", text: input.message || "(photos only)" },
+        ...input.images.map((image) => ({
+          type: "file" as const,
+          data: image.data,
+          mediaType: image.mimeType,
+        })),
+      ],
+    },
+  ];
+  const useVision = input.images.length > 0;
+  const started = Date.now();
+
+  const result = await generateText({
+    model: useVision ? visionModel : model,
+    instructions: assistantInstructions({
+      memories: input.memories,
+      today: input.now ?? new Date(),
+    }),
+    messages,
+    tools,
+    stopWhen: stepCountIs(MAX_STEPS),
+    temperature: config.temperature,
+    maxOutputTokens: config.maxTokens,
+    abortSignal: AbortSignal.timeout(config.timeoutMs),
+  });
+
+  aiLogger.info(
+    {
+      feature: "assistant",
+      provider: providerName,
+      steps: result.steps.length,
+      toolCalls: result.steps.reduce((n, step) => n + step.toolCalls.length, 0),
+      picks: picks.length,
+      inputTokens: result.totalUsage?.inputTokens ?? 0,
+      outputTokens: result.totalUsage?.outputTokens ?? 0,
+      ms: Date.now() - started,
+    },
+    "Assistant turn completed"
+  );
+
+  return { reply: result.text.trim(), picks, memoryChanged };
+}

@@ -36,7 +36,8 @@
   "nav": {
     "home": "Ricette",
     "calendar": "Calendario",
-    "groceries": "Spesa"
+    "groceries": "Spesa",
+    "assistant": "Assistente"
   },
   "archiveImporter": {
     "uploading": "Caricamento…",

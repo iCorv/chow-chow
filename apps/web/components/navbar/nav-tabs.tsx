@@ -7,10 +7,11 @@ import { arriveAtTop } from "@/lib/scroll-memory";
 // The navbar's tabs, left to right: the desktop bar shows the nav items, the phone bar adds Settings.
 export const NAV_TABS = [...siteConfig.navItems.map((item) => item.href), SETTINGS_HREF];
 
-export const NAV_LABEL_KEYS: Record<string, "home" | "calendar" | "groceries"> = {
+export const NAV_LABEL_KEYS: Record<string, "home" | "calendar" | "groceries" | "assistant"> = {
   "/": "home",
   "/groceries": "groceries",
   "/calendar": "calendar",
+  "/assistant": "assistant",
 };
 
 /** The first segment of a path, so every page under a tab's section counts as that tab. */

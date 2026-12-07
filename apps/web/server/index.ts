@@ -22,6 +22,7 @@ import { deleteSessionsAndVerifications } from "@norish/auth/secondary-storage";
 import { initializeServerConfig, SERVER_CONFIG } from "@norish/config/env-config-server";
 import { initializeQueues } from "@norish/queue/registry";
 import { startWorkers } from "@norish/queue/start-workers";
+import { runAssistantMigrations } from "@norish/shared-server/assistant/migrate";
 import { stopEmbeddedParser } from "@norish/shared-server/embedded-parser";
 import { serverLogger as log, redactUrl } from "@norish/shared-server/logger";
 import { resolveMasterKey } from "@norish/shared-server/master-key";
@@ -40,6 +41,8 @@ async function main() {
   log.info("-".repeat(50));
 
   await runMigrations();
+  // Fork: the Assistant's own tables, on their own migration journal.
+  await runAssistantMigrations();
   // Before the first step that encrypts, decrypts, signs or hashes.
   await resolveMasterKey(deleteSessionsAndVerifications);
   log.info("-".repeat(50));

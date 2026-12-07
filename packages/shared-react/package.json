@@ -10,6 +10,7 @@
     "./admin": "./src/admin/index.ts",
     "./calendar": "./src/calendar/index.ts",
     "./calendar/todays-meals": "./src/calendar/todays-meals.ts",
+    "./assistant": "./src/assistant/index.ts",
     "./groceries": "./src/groceries/index.ts",
     "./ingredients": "./src/ingredients/index.ts",
     "./lists": "./src/lists/index.ts",

@@ -36,7 +36,8 @@
   "nav": {
     "home": "Recepty",
     "calendar": "Kalendář",
-    "groceries": "Nákup"
+    "groceries": "Nákup",
+    "assistant": "Asistent"
   },
   "archiveImporter": {
     "uploading": "Nahrávání…",

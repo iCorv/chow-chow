@@ -36,7 +36,8 @@
   "nav": {
     "home": "Rezepte",
     "calendar": "Kalender",
-    "groceries": "Einkaufsliste"
+    "groceries": "Einkaufsliste",
+    "assistant": "Assistent"
   },
   "archiveImporter": {
     "uploading": "Wird hochgeladen…",

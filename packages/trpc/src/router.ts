@@ -1,5 +1,7 @@
 import { adminRouter } from "./routers/admin";
 import { archive } from "./routers/archive";
+// Fork: the Assistant (see routers/assistant).
+import { assistantRouter } from "./routers/assistant/assistant";
 import { caldavRouter, caldavSubscriptions } from "./routers/caldav";
 import { calendarRouter } from "./routers/calendar";
 import { configRouter } from "./routers/config";
@@ -44,6 +46,7 @@ export const appRouter = router({
   ingredients: ingredientsRouter,
   siteAuthTokens: siteAuthTokensRouter,
   shareLinks: shareLinksRouter,
+  assistant: assistantRouter,
 });
 
 // Export type definition of API

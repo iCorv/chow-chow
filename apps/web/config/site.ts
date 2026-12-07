@@ -18,5 +18,10 @@ export const siteConfig = {
       label: "Calendar",
       href: "/calendar",
     },
+    // Fork: the Assistant.
+    {
+      label: "Assistant",
+      href: "/assistant",
+    },
   ],
 };

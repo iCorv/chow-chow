@@ -36,7 +36,8 @@
   "nav": {
     "home": "Reseptit",
     "calendar": "Kalenteri",
-    "groceries": "Ostokset"
+    "groceries": "Ostokset",
+    "assistant": "Avustaja"
   },
   "archiveImporter": {
     "uploading": "Lähetetään…",

@@ -2,14 +2,16 @@ import { navTabPosition, slidesBack } from "@/components/navbar/nav-tabs";
 import { describe, expect, it } from "vitest";
 
 describe("navTabPosition", () => {
-  it("counts the tabs from the left: Recipes, Groceries, Calendar, Settings", () => {
-    expect(["/", "/groceries", "/calendar", "/settings"].map(navTabPosition)).toEqual([0, 1, 2, 3]);
+  it("counts the tabs from the left: Recipes, Groceries, Calendar, Assistant, Settings", () => {
+    expect(["/", "/groceries", "/calendar", "/assistant", "/settings"].map(navTabPosition)).toEqual(
+      [0, 1, 2, 3, 4]
+    );
   });
 
   it("places a page under its tab, query or not", () => {
     expect(navTabPosition("/groceries/pantry")).toBe(1);
-    expect(navTabPosition("/settings/household")).toBe(3);
-    expect(navTabPosition("/settings/admin")).toBe(3);
+    expect(navTabPosition("/settings/household")).toBe(4);
+    expect(navTabPosition("/settings/admin")).toBe(4);
     expect(navTabPosition("/?q=stew")).toBe(0);
   });
 

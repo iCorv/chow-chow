@@ -36,7 +36,8 @@
   "nav": {
     "home": "الوصفات",
     "calendar": "التقويم",
-    "groceries": "المشتريات"
+    "groceries": "المشتريات",
+    "assistant": "المساعد"
   },
   "archiveImporter": {
     "uploading": "جارٍ الرفع…",

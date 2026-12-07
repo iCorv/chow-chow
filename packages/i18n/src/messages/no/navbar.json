@@ -36,7 +36,8 @@
   "nav": {
     "home": "Oppskrifter",
     "calendar": "Kalender",
-    "groceries": "Handleliste"
+    "groceries": "Handleliste",
+    "assistant": "Assistent"
   },
   "archiveImporter": {
     "uploading": "Laster opp…",
