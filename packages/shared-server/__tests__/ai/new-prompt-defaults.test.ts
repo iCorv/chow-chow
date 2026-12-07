@@ -75,7 +75,7 @@ describe("the shipped ingredient-match prompt", () => {
 });
 
 describe("loadDefaultPrompts", () => {
-  it("ships a default for all seventeen administrator-editable prompts", () => {
+  it("ships a default for all eighteen administrator-editable prompts", () => {
     const defaults = loadDefaultPrompts();
 
     expect(Object.keys(defaults).sort()).toEqual(
@@ -94,6 +94,7 @@ describe("loadDefaultPrompts", () => {
         "ingredientMatch",
         "ingredientResolution",
         "nutritionEstimation",
+        "pantryDetection",
         "recipeExtraction",
         "recipeProvenance",
         "unitConversion",

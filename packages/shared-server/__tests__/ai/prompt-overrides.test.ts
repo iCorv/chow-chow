@@ -18,6 +18,7 @@ import {
 const DEFAULTS: PromptValues = {
   recipeExtraction: "Extract the recipe.",
   imageExtraction: "Extract the recipe from the photos.",
+  pantryDetection: "List the foods in the photos.",
   unitConversion: "Convert the units.",
   nutritionEstimation: "Estimate the nutrition.",
   autoTagging: "Tag the recipe.",
