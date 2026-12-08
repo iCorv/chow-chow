@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import type { AIImage } from "../ai/runtime/runtime";
 import type { AssistantMemory } from "./memory";
+import type { ProfileCheck } from "./profiles/profile";
 import type {
   AssistantHistoryMessage,
   AssistantPick,
@@ -21,7 +22,7 @@ import { AIDisabledError } from "../ai/runtime/errors";
 import { createModelsFromConfig } from "../ai/runtime/providers";
 import { getAIConfig } from "../config/server-config-loader";
 import { aiLogger } from "../logger";
-import { PROFILE_COURSES } from "./profiles/profile";
+import { PROFILE_CHECK_KEYS, PROFILE_COURSES } from "./profiles/profile";
 import { assistantInstructions } from "./prompt";
 
 /** How many model steps (tool rounds) one turn may take. */
@@ -66,6 +67,13 @@ const searchInput = z.object({
       occasion: z.string().max(40).optional().describe("One, e.g. guests, weeknight, meal prep"),
       suits: z.string().max(40).optional().describe("One diet or eater, e.g. vegetarian, kids"),
       makeAhead: z.boolean().optional(),
+      workable: z
+        .array(z.enum(PROFILE_CHECK_KEYS as [ProfileCheck, ...ProfileCheck[]]))
+        .max(PROFILE_CHECK_KEYS.length)
+        .optional()
+        .describe(
+          "Must work this way, as written or with a swap: lowGluten, garlicOil (garlic-infused oil instead of garlic), withoutOnion"
+        ),
     })
     .optional()
     .describe("Filters on the recipes' profiles, for what recipe text rarely says"),

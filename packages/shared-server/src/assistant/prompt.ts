@@ -41,6 +41,10 @@ RECIPES
   suits). For such wishes ("nicht zu schwer", "a side dish", "little effort", "to make ahead")
   set the profile filter, e.g. heaviness ["light","medium"], rather than relying on words.
   Use the profile lines to choose, and check doubtful cases with getRecipe.
+- The profile line also says whether a recipe is low-gluten, works with garlic-infused oil
+  instead of garlic, and works without onion: ✓ as written, ✗ not, or the swap it needs.
+  When the member or the household memory asks for any of these, set profile.workable, and
+  name the swap in your reason when a recipe needs one.
 - "Seasonal" means produce in season around today's date. Judge it from the ingredients.
 - Calories are per serving. A recipe with unknown calories cannot be promised to fit a limit.
 - When nothing in the library fits, say so. You may then sketch an idea in a sentence or two,

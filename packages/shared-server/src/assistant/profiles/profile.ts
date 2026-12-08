@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 /** Bump to have every recipe profiled again after a change to the prompt or schema. */
-export const PROFILE_VERSION = 1;
+export const PROFILE_VERSION = 2;
 
 export const PROFILE_COURSES = [
   "main",
@@ -23,6 +23,40 @@ export const PROFILE_COURSES = [
   "sauce or basic",
 ] as const;
 const SEASONS = ["spring", "summer", "autumn", "winter", "all year"] as const;
+
+/**
+ * The household's own questions about every recipe: can it be eaten their way? Each is
+ * answered "fits" (fine as written), "adaptable" (fine with the named swap) or "no".
+ * Add one here and bump PROFILE_VERSION to have every recipe answer it.
+ */
+export const PROFILE_CHECKS = {
+  lowGluten: {
+    label: "low-gluten",
+    question:
+      "Low in gluten? A little is fine (soy sauce, a spoon of flour to thicken). 'adaptable' when a plain swap keeps it good (gluten-free pasta, bread, flour or tamari; name it); 'no' when wheat is the dish (bread, pastry, seitan, regular pasta bake).",
+  },
+  garlicOil: {
+    label: "garlic oil instead of garlic",
+    question:
+      "Still good with garlic-infused oil instead of garlic? 'fits' when there is no garlic; 'adaptable' when garlic oil (perhaps with more herbs) does the job; 'no' when garlic is the point (aioli, toum, garlic bread, whole roasted garlic).",
+  },
+  withoutOnion: {
+    label: "without onion",
+    question:
+      "Still good without onion, shallot, leek and the white of spring onions? 'fits' when it has none; 'adaptable' when they can go or be replaced (spring onion greens, chives, leek greens, asafoetida; name it); 'no' when onion is the dish (onion soup, onion tart, caramelised onions).",
+  },
+} as const;
+
+export type ProfileCheck = keyof typeof PROFILE_CHECKS;
+export const PROFILE_CHECK_KEYS = Object.keys(PROFILE_CHECKS) as ProfileCheck[];
+
+const checkSchema = (question: string) =>
+  z
+    .object({
+      verdict: z.enum(["fits", "adaptable", "no"]),
+      swap: z.string().describe("The swap, in a few words, when adaptable; else empty"),
+    })
+    .describe(question);
 
 // Every field required and no length limits: strict JSON-schema output accepts no other shape.
 export const recipeProfileSchema = z.object({
@@ -46,6 +80,11 @@ export const recipeProfileSchema = z.object({
     .array(z.string())
     .describe("Up to 3 leftovers or surplus foods it is a good way to use"),
   summary: z.string().describe("One plain English sentence, at most 25 words, on what it is like"),
+  checks: z.object({
+    lowGluten: checkSchema(PROFILE_CHECKS.lowGluten.question),
+    garlicOil: checkSchema(PROFILE_CHECKS.garlicOil.question),
+    withoutOnion: checkSchema(PROFILE_CHECKS.withoutOnion.question),
+  }),
 });
 
 export type RecipeProfile = z.infer<typeof recipeProfileSchema>;
@@ -65,7 +104,33 @@ export function tidyProfile(profile: RecipeProfile): RecipeProfile {
     suits: few(profile.suits, 4),
     usesUp: few(profile.usesUp, 3),
     summary: profile.summary.trim().slice(0, 220),
+    checks: Object.fromEntries(
+      PROFILE_CHECK_KEYS.map((key) => {
+        const check = profile.checks[key];
+
+        return [
+          key,
+          {
+            verdict: check.verdict,
+            swap: check.verdict === "adaptable" ? check.swap.trim().slice(0, 80) : "",
+          },
+        ];
+      })
+    ) as RecipeProfile["checks"],
   };
+}
+
+/** "low-gluten ✓ · without onion: leave out the shallot · garlic oil instead of garlic ✗". */
+function checksLine(checks: RecipeProfile["checks"]): string {
+  return PROFILE_CHECK_KEYS.map((key) => {
+    const { label } = PROFILE_CHECKS[key];
+    const { verdict, swap } = checks[key];
+
+    if (verdict === "fits") return `${label} ✓`;
+    if (verdict === "no") return `${label} ✗`;
+
+    return swap ? `${label}: ${swap}` : `${label}: with a swap`;
+  }).join(" · ");
 }
 
 /** One line: "main · light · easy · warm · summer · for weeknight, guests · … — summary". */
@@ -80,6 +145,8 @@ export function profileLine(profile: RecipeProfile): string {
   if (profile.suits.length) parts.push(`suits ${profile.suits.join(", ")}`);
   if (profile.makeAhead) parts.push("make-ahead");
   if (profile.usesUp.length) parts.push(`uses up ${profile.usesUp.join(", ")}`);
+
+  parts.push(checksLine(profile.checks));
 
   return `${parts.join(" · ")} — ${profile.summary}`;
 }

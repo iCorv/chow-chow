@@ -19,6 +19,11 @@ const profile: RecipeProfile = {
   makeAhead: true,
   usesUp: ["rice"],
   summary: "  A bright courgette and lemon pasta.  ",
+  checks: {
+    lowGluten: { verdict: "adaptable", swap: " gluten-free pasta " },
+    garlicOil: { verdict: "fits", swap: "ignored" },
+    withoutOnion: { verdict: "no", swap: "" },
+  },
 };
 
 describe("recipe profiles", () => {
@@ -28,11 +33,14 @@ describe("recipe profiles", () => {
     expect(tidy.seasons).toEqual(["summer"]);
     expect(tidy.occasions).toEqual(["weeknight", "guests", "party", "picnic"]);
     expect(tidy.summary).toBe("A bright courgette and lemon pasta.");
+    expect(tidy.checks.lowGluten.swap).toBe("gluten-free pasta");
+    // A swap only means something when the recipe needs one.
+    expect(tidy.checks.garlicOil.swap).toBe("");
   });
 
   it("read as one line, leaving out what says nothing", () => {
     expect(profileLine(tidyProfile(profile))).toBe(
-      "main · light · easy · warm · summer · for weeknight, guests, party, picnic · suits vegetarian · make-ahead · uses up rice — A bright courgette and lemon pasta."
+      "main · light · easy · warm · summer · for weeknight, guests, party, picnic · suits vegetarian · make-ahead · uses up rice · low-gluten: gluten-free pasta · garlic oil instead of garlic ✓ · without onion ✗ — A bright courgette and lemon pasta."
     );
     expect(
       profileLine({
@@ -44,7 +52,9 @@ describe("recipe profiles", () => {
         makeAhead: false,
         usesUp: [],
       })
-    ).toBe("main · light · easy — A bright courgette and lemon pasta.");
+    ).toBe(
+      "main · light · easy · low-gluten: gluten-free pasta · garlic oil instead of garlic ✓ · without onion ✗ — A bright courgette and lemon pasta."
+    );
   });
 
   it("are written from the recipe's text, and redone only when it changes", () => {

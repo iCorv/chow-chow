@@ -7,7 +7,7 @@ import { sql } from "drizzle-orm";
 
 import { recipes } from "@norish/db/schema";
 
-import type { RecipeProfile } from "./profile";
+import type { ProfileCheck, RecipeProfile } from "./profile";
 
 export interface ProfileFilter {
   course?: RecipeProfile["course"][];
@@ -19,6 +19,8 @@ export interface ProfileFilter {
   /** One diet or eater it suits, such as "vegetarian" or "kids". */
   suits?: string;
   makeAhead?: boolean;
+  /** Household checks the recipe must pass, as written or with its swap. */
+  workable?: ProfileCheck[];
 }
 
 export function hasProfileFilter(filter: ProfileFilter): boolean {
@@ -50,6 +52,10 @@ export function profileFilterSql(filter: ProfileFilter): SQL | undefined {
   contains("suits", filter.suits);
   if (filter.makeAhead !== undefined) {
     checks.push(sql`(p."profile"->>'makeAhead')::boolean = ${filter.makeAhead}`);
+  }
+
+  for (const check of new Set(filter.workable ?? [])) {
+    checks.push(sql`p."profile"->'checks'->${check}->>'verdict' IN ('fits', 'adaptable')`);
   }
 
   return sql`EXISTS (SELECT 1 FROM "assistant_recipe_profiles" p

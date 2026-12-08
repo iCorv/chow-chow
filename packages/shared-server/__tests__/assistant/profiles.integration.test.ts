@@ -42,6 +42,11 @@ const profileModel = fakeJsonModel((text) => ({
       makeAhead: false,
       usesUp: [],
       summary: `About ${m[2]}.`,
+      checks: {
+        lowGluten: { verdict: /stew/i.test(m[2]!) ? "no" : "fits", swap: "" },
+        garlicOil: { verdict: "adaptable", swap: "garlic oil" },
+        withoutOnion: { verdict: /salad/i.test(m[2]!) ? "fits" : "no", swap: "" },
+      },
     })),
 }));
 
@@ -89,7 +94,7 @@ describe("recipe profiles", () => {
 
     expect(await sweepRecipeProfiles()).toEqual({ profiled: 1, unchanged: 0, failed: 0 });
     expect((await profileLinesOf([salad.id])).get(salad.id)).toBe(
-      "main · light · easy — About Summer salad."
+      "main · light · easy · low-gluten ✓ · garlic oil instead of garlic: garlic oil · without onion ✓ — About Summer salad."
     );
     expect(await sweepRecipeProfiles()).toEqual({ profiled: 0, unchanged: 0, failed: 0 });
 
@@ -127,6 +132,11 @@ describe("recipe profiles", () => {
       expect.arrayContaining(["Beef stew", "Green salad"])
     );
     expect(await names({ makeAhead: true })).toEqual([]);
+    expect(await names({ workable: ["lowGluten", "withoutOnion"] })).toEqual(["Green salad"]);
+    expect(await names({ workable: ["garlicOil"] })).toEqual(
+      expect.arrayContaining(["Beef stew", "Green salad"])
+    );
+    expect(await names({ workable: ["lowGluten"] })).not.toContain("Beef stew");
     expect(await names({ occasion: "guests" })).toEqual([]);
     expect(profileFilterSql({})).toBeUndefined();
   });
