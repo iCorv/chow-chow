@@ -1,0 +1,141 @@
+// @vitest-environment node
+/**
+ * Fork: the stored search documents follow every write that changes what a search sees,
+ * through triggers. A search reads only the stored vectors, so a missed trigger would hide
+ * a recipe from search.
+ */
+
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import type { SearchField } from "@norish/shared/contracts/store-types";
+import { listRecipes } from "@norish/db/repositories/recipes";
+import {
+  recipeIngredients,
+  recipes,
+  recipeTags,
+  steps as stepsTable,
+  tags,
+} from "@norish/db/schema";
+
+import {
+  createTestRecipe,
+  createTestRecipeStep,
+  getTestDb,
+  insertTestRecipeLine,
+  testHouseholdOf,
+} from "../../../helpers/db-test-helpers";
+import { RepositoryTestBase } from "../../../helpers/repository-test-base";
+
+const ALL: SearchField[] = ["title", "tags", "ingredients", "description", "steps"];
+
+describe("stored search documents", () => {
+  const testBase = new RepositoryTestBase("test_search_documents");
+  let ownerId: string;
+
+  async function found(search: string, fields: SearchField[] = ALL): Promise<string[]> {
+    const result = await listRecipes(
+      { userId: ownerId, householdId: testHouseholdOf(ownerId) },
+      50,
+      0,
+      search,
+      fields,
+      undefined,
+      "OR",
+      "titleAsc"
+    );
+
+    return result.recipes.map((r) => r.name);
+  }
+
+  beforeAll(async () => {
+    await testBase.setup();
+  });
+
+  beforeEach(async () => {
+    const [user] = await testBase.beforeEachTest();
+
+    ownerId = user.id;
+  });
+
+  afterAll(async () => {
+    await testBase.teardown();
+  });
+
+  it("follows a recipe's title and description", async () => {
+    const made = await createTestRecipe(ownerId, { name: "Quince tart", description: "flaky" });
+
+    expect(await found("quince")).toContain("Quince tart");
+    expect(await found("flaky", ["description"])).toContain("Quince tart");
+
+    await getTestDb()
+      .update(recipes)
+      .set({ name: "Medlar tart", description: "crumbly" })
+      .where(eq(recipes.id, made.id));
+
+    expect(await found("quince")).not.toContain("Medlar tart");
+    expect(await found("medlar")).toContain("Medlar tart");
+    expect(await found("flaky", ["description"])).toEqual([]);
+    expect(await found("crumbly", ["description"])).toContain("Medlar tart");
+  });
+
+  it("follows ingredient lines and steps as they are added, changed and removed", async () => {
+    const made = await createTestRecipe(ownerId, { name: "Stew" });
+    const line = await insertTestRecipeLine({ recipeId: made.id, name: "celeriac" });
+    const step = await createTestRecipeStep(made.id, "metric", { step: "braise slowly" });
+
+    expect(await found("celeriac", ["ingredients"])).toEqual(["Stew"]);
+    expect(await found("braise", ["steps"])).toEqual(["Stew"]);
+
+    const db = getTestDb();
+
+    await db
+      .update(recipeIngredients)
+      .set({ name: "parsnip" })
+      .where(eq(recipeIngredients.id, line.id));
+    await db.delete(stepsTable).where(eq(stepsTable.id, step.id));
+
+    expect(await found("celeriac", ["ingredients"])).toEqual([]);
+    expect(await found("parsnip", ["ingredients"])).toEqual(["Stew"]);
+    expect(await found("braise", ["steps"])).toEqual([]);
+  });
+
+  it("follows tags as they are linked, renamed and unlinked", async () => {
+    const made = await createTestRecipe(ownerId, { name: "Salad" });
+    const db = getTestDb();
+    const [tag] = await db
+      .insert(tags)
+      .values({ householdId: testHouseholdOf(ownerId), name: "summery", nameFold: "summery" })
+      .returning();
+
+    await db.insert(recipeTags).values({ recipeId: made.id, tagId: tag!.id });
+    expect(await found("summery", ["tags"])).toEqual(["Salad"]);
+
+    await db.update(tags).set({ name: "wintry", nameFold: "wintry" }).where(eq(tags.id, tag!.id));
+    expect(await found("summery", ["tags"])).toEqual([]);
+    expect(await found("wintry", ["tags"])).toEqual(["Salad"]);
+
+    await db.delete(recipeTags).where(eq(recipeTags.recipeId, made.id));
+    expect(await found("wintry", ["tags"])).toEqual([]);
+  });
+
+  it("ranks a title match above a steps match", async () => {
+    await createTestRecipe(ownerId, { name: "Fennel gratin" });
+    const other = await createTestRecipe(ownerId, { name: "Roast fish" });
+
+    await createTestRecipeStep(other.id, "metric", { step: "scatter fennel seeds" });
+
+    const result = await listRecipes(
+      { userId: ownerId, householdId: testHouseholdOf(ownerId) },
+      50,
+      0,
+      "fennel",
+      ALL,
+      undefined,
+      "OR",
+      "none"
+    );
+
+    expect(result.recipes.map((r) => r.name)).toEqual(["Fennel gratin", "Roast fish"]);
+  });
+});

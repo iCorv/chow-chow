@@ -8,6 +8,7 @@ import { runStartupMaintenanceCleanup } from "@norish/api/startup/maintenance-cl
 import { runMigrations } from "@norish/api/startup/migrations";
 import { recheckUndecidedMintsOnBoot } from "@norish/api/startup/recheck-undecided-mints";
 import { registerApiHandlersForQueue } from "@norish/api/startup/register-queue-api-handlers";
+import { runSearchDocumentMigrations } from "@norish/api/startup/search-document-migrations";
 import { seedServerConfig } from "@norish/api/startup/seed-config";
 import { seedIngredientCatalogueOnFirstBoot } from "@norish/api/startup/seed-ingredient-catalogue";
 import { seedJunkPileOnBoot } from "@norish/api/startup/seed-junk-pile";
@@ -41,6 +42,8 @@ async function main() {
   log.info("-".repeat(50));
 
   await runMigrations();
+  // Fork: stored search documents, on their own migration journal.
+  await runSearchDocumentMigrations();
   // Fork: the Assistant's own tables, on their own migration journal.
   await runAssistantMigrations();
   // Before the first step that encrypts, decrypts, signs or hashes.

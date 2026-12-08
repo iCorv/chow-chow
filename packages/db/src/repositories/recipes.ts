@@ -15,7 +15,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { alias, QueryBuilder } from "drizzle-orm/pg-core";
+import { QueryBuilder } from "drizzle-orm/pg-core";
 import z from "zod";
 
 import type { PolicyAction } from "@norish/config/zod/server-config";
@@ -71,8 +71,8 @@ import {
   recipeVideos,
   stepImages,
   steps as stepsTable,
-  tags,
 } from "../schema";
+import { recipeSearchDocuments } from "../search-documents/schema";
 import {
   FullRecipeInsertSchema,
   FullRecipeSchema,
@@ -122,10 +122,6 @@ import {
 import { getUnits } from "./units";
 
 const qb = new QueryBuilder();
-const searchTagLink = alias(recipeTags, "search_rt");
-const searchTag = alias(tags, "search_tag");
-const searchLine = alias(recipeIngredients, "search_ri");
-const searchStep = alias(stepsTable, "search_step");
 
 export type { PolicyAction };
 
@@ -560,54 +556,54 @@ export function recipeSearchSql(
 
   if (!searchTerms) return null;
 
-  const parts: ReturnType<typeof sql>[] = [];
+  // Fork: each field's vector is stored and indexed (search-documents/), so a search reads
+  // the GIN indexes instead of rebuilding every recipe's text. Same weights, same rank.
+  const fields: { column: SQLWrapper; weight: "A" | "B" | "C" | "D" }[] = [];
 
   for (const field of searchFields) {
     switch (field) {
       case "title":
-        parts.push(sql`setweight(to_tsvector('simple', coalesce(${recipes.name}, '')), 'A')`);
+        fields.push({ column: recipeSearchDocuments.title, weight: "A" });
         break;
       case "tags":
-        parts.push(
-          sql`setweight(to_tsvector('simple', coalesce(${qb
-            .select({ text: sql`string_agg(${searchTag.name}, ' ')` })
-            .from(searchTagLink)
-            .innerJoin(searchTag, eq(searchTagLink.tagId, searchTag.id))
-            .where(eq(searchTagLink.recipeId, recipes.id))}, '')), 'B')`
-        );
+        fields.push({ column: recipeSearchDocuments.tags, weight: "B" });
         break;
       case "ingredients":
-        parts.push(
-          sql`setweight(to_tsvector('simple', coalesce(${qb
-            .select({ text: sql`string_agg(${searchLine.name}, ' ')` })
-            .from(searchLine)
-            .where(eq(searchLine.recipeId, recipes.id))}, '')), 'C')`
-        );
+        fields.push({ column: recipeSearchDocuments.ingredients, weight: "C" });
         break;
       case "description":
-        parts.push(
-          sql`setweight(to_tsvector('simple', coalesce(${recipes.description}, '')), 'D')`
-        );
+        fields.push({ column: recipeSearchDocuments.description, weight: "D" });
         break;
       case "steps":
-        parts.push(
-          sql`setweight(to_tsvector('simple', coalesce(${qb
-            .select({ text: sql`string_agg(${searchStep.step}, ' ')` })
-            .from(searchStep)
-            .where(eq(searchStep.recipeId, recipes.id))}, '')), 'D')`
-        );
+        fields.push({ column: recipeSearchDocuments.steps, weight: "D" });
         break;
     }
   }
 
-  if (parts.length === 0) return null;
+  if (fields.length === 0) return null;
 
-  const document = sql.join(parts, sql` || `);
   const query = sql`to_tsquery('simple', ${searchTerms})`;
+  const anyField = sql.join(
+    fields.map(({ column }) => sql`${column} @@ ${query}`),
+    sql` OR `
+  );
+  const document = sql.join(
+    fields.map(({ column, weight }) => sql`setweight(${column}, ${sql.raw(`'${weight}'`)})`),
+    sql` || `
+  );
+  const ofThisRecipe = eq(recipeSearchDocuments.recipeId, recipes.id);
 
   return {
-    match: sql`(${document}) @@ ${query}`,
-    rank: sql<number>`ts_rank(${document}, ${query})`,
+    match: exists(
+      qb
+        .select({ one: sql`1` })
+        .from(recipeSearchDocuments)
+        .where(and(ofThisRecipe, sql`(${anyField})`))
+    ),
+    rank: sql<number>`coalesce((${qb
+      .select({ rank: sql`ts_rank(${document}, ${query})` })
+      .from(recipeSearchDocuments)
+      .where(ofThisRecipe)}), 0)`,
   };
 }
 
