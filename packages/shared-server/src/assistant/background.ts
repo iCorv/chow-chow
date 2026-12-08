@@ -1,9 +1,11 @@
 /**
- * The Assistant's background work, once a minute: tag concepts, then recipe profiles,
- * then embeddings (which read the profiles). Each step is a no-op when its feature is off,
+ * The Assistant's background work, once a minute: tag concepts, descriptions for recipes
+ * that came without one, then recipe profiles (which read the descriptions), then
+ * embeddings (which read the profiles). Each step is a no-op when its feature is off,
  * and a failing step leaves the others to run; the next minute retries.
  */
 import { aiLogger } from "../logger";
+import { sweepRecipeDescriptions } from "./descriptions/sweeper";
 import { sweepRecipeEmbeddings } from "./embeddings/sweeper";
 import { sweepRecipeProfiles } from "./profiles/sweeper";
 import { sweepTagConcepts } from "./tags/concepts";
@@ -34,6 +36,7 @@ export function startAssistantBackground(): void {
     running = true;
     try {
       await step("tag concepts", sweepTagConcepts);
+      await step("recipe descriptions", () => sweepRecipeDescriptions());
       await step("recipe profiles", () => sweepRecipeProfiles());
       await step("embeddings", () => sweepRecipeEmbeddings());
     } finally {

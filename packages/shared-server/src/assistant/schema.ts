@@ -53,3 +53,16 @@ export const assistantTagConcepts = pgTable(
   },
   (t) => [index("idx_assistant_tag_concepts_concept").on(t.concept)]
 );
+
+/**
+ * Recipes whose empty description the Assistant filled, with what it wrote. A recipe is
+ * described once: a description its owner later clears stays empty.
+ */
+export const assistantRecipeDescriptions = pgTable("assistant_recipe_descriptions", {
+  recipeId: uuid("recipe_id")
+    .primaryKey()
+    .references(() => recipes.id, { onDelete: "cascade" }),
+  description: text("description").notNull(),
+  model: text("model").notNull(),
+  writtenAt: timestamp("written_at", { withTimezone: true }).notNull().defaultNow(),
+});

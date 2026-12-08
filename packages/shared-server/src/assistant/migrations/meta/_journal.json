@@ -15,6 +15,13 @@
       "when": 1796817600000,
       "tag": "0001_recipe_profiles_and_tag_concepts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797033600000,
+      "tag": "0002_recipe_descriptions",
+      "breakpoints": true
     }
   ]
 }
