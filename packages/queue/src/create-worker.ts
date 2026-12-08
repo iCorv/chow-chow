@@ -29,7 +29,7 @@ import { createLogger } from "@norish/shared-server/logger";
 
 import type { QueueName } from "./queue-names";
 import { AccountGoneError, endingWithItsAccount, removeIfAccountGone } from "./account-jobs";
-import { baseWorkerOptions, QUEUE_SETTINGS } from "./config";
+import { baseWorkerOptions, QUEUE_SETTINGS, queueConcurrency } from "./config";
 import { stopAtNextStepOnceCancelled } from "./job-steps";
 import { createModelLedgerProcessor } from "./model-ledger-processor";
 import { createContextAwareProcessor } from "./queue-operation-context";
@@ -129,7 +129,7 @@ export function createWorker<T>(
       stalledInterval: QUEUE_SETTINGS[queueName].stalledInterval,
       maxStalledCount:
         QUEUE_SETTINGS[queueName].maxStalledCount ?? baseWorkerOptions.maxStalledCount,
-      concurrency: QUEUE_SETTINGS[queueName].concurrency,
+      concurrency: queueConcurrency(queueName),
     }
   );
 
