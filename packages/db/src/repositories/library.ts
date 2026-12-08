@@ -94,6 +94,8 @@ export type LibraryListParams = {
   sortBeatsRank?: boolean;
   /** Say, for each recipe of a search, which field matched. */
   withMatch?: boolean;
+  /** Fork: only these recipes (the Assistant's nearest neighbours), every other filter still applies. */
+  recipeIds?: string[];
 };
 
 /** One row of the Library, discriminated by what kind of thing it is. */
@@ -147,7 +149,8 @@ function hasRecipeOnlyFilter(params: LibraryListParams): boolean {
     (params.tags?.length ?? 0) > 0 ||
     (params.ingredientIds?.length ?? 0) > 0 ||
     params.favoritesOnly === true ||
-    params.pantryOnly === true
+    params.pantryOnly === true ||
+    params.recipeIds !== undefined
   );
 }
 
@@ -220,6 +223,9 @@ export async function listLibrary(
 
     if (policyCondition) conditions.push(policyCondition as SQL);
     if (from?.length) conditions.push(inArray(recipes.householdId, from));
+    if (params.recipeIds) {
+      conditions.push(params.recipeIds.length ? inArray(recipes.id, params.recipeIds) : sql`false`);
+    }
     // Favourites and ratings are the reader's own: never of a recipe only shared with them.
     if (favoritesOnly || minRating !== undefined) {
       const usable = await buildPolicyCondition(ctx, recipes.householdId, "use");

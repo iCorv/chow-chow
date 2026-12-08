@@ -32,7 +32,9 @@ const searchInput = z.object({
     .string()
     .max(200)
     .optional()
-    .describe("Words to find in title, description, ingredients, tags"),
+    .describe(
+      "What the member is after, in plain words: a dish, a food, or a mood such as 'cosy winter dinner'. Matched by words and by meaning"
+    ),
   ingredients: z
     .array(z.string().max(80))
     .max(12)
@@ -194,8 +196,8 @@ export async function runAssistantTurn(input: AssistantTurnInput): Promise<Assis
       steps: result.steps.length,
       toolCalls: result.steps.reduce((n, step) => n + step.toolCalls.length, 0),
       picks: picks.length,
-      inputTokens: result.totalUsage?.inputTokens ?? 0,
-      outputTokens: result.totalUsage?.outputTokens ?? 0,
+      inputTokens: result.usage?.inputTokens ?? 0,
+      outputTokens: result.usage?.outputTokens ?? 0,
       ms: Date.now() - started,
     },
     "Assistant turn completed"

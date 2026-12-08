@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { SearchField } from "@norish/shared/contracts/store-types";
+import { listLibrary } from "@norish/db/repositories/library";
 import { listRecipes } from "@norish/db/repositories/recipes";
 import {
   recipeIngredients,
@@ -18,6 +19,7 @@ import {
   tags,
 } from "@norish/db/schema";
 
+import { recipeSearchDocuments } from "../../../../src/search-documents/schema";
 import {
   createTestRecipe,
   createTestRecipeStep,
@@ -117,6 +119,40 @@ describe("stored search documents", () => {
 
     await db.delete(recipeTags).where(eq(recipeTags.recipeId, made.id));
     expect(await found("wintry", ["tags"])).toEqual([]);
+  });
+
+  it("dates each change, so work derived from the text can find what to redo", async () => {
+    const made = await createTestRecipe(ownerId, { name: "Soup" });
+    const db = getTestDb();
+    const refreshedAt = async () =>
+      (
+        await db
+          .select({ at: recipeSearchDocuments.refreshedAt })
+          .from(recipeSearchDocuments)
+          .where(eq(recipeSearchDocuments.recipeId, made.id))
+      )[0]!.at;
+    const before = await refreshedAt();
+
+    await insertTestRecipeLine({ recipeId: made.id, name: "leek" });
+
+    expect((await refreshedAt()).getTime()).toBeGreaterThan(before.getTime());
+  });
+
+  it("narrows the Library to given recipes, its other filters still applying", async () => {
+    const quick = await createTestRecipe(ownerId, { name: "Quick", totalMinutes: 10 });
+    const slow = await createTestRecipe(ownerId, { name: "Slow", totalMinutes: 300 });
+    await createTestRecipe(ownerId, { name: "Other", totalMinutes: 10 });
+    const names = async (params: { recipeIds: string[]; maxCookingTime?: number }) =>
+      (
+        await listLibrary(
+          { userId: ownerId, householdId: testHouseholdOf(ownerId) },
+          { limit: 50, type: "recipes", sortMode: "titleAsc", ...params }
+        )
+      ).items.flatMap((item) => (item.kind === "recipe" ? [item.recipe.name] : []));
+
+    expect(await names({ recipeIds: [quick.id, slow.id] })).toEqual(["Quick", "Slow"]);
+    expect(await names({ recipeIds: [quick.id, slow.id], maxCookingTime: 30 })).toEqual(["Quick"]);
+    expect(await names({ recipeIds: [] })).toEqual([]);
   });
 
   it("ranks a title match above a steps match", async () => {

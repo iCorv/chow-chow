@@ -8,6 +8,13 @@
       "when": 1796731200000,
       "tag": "0000_recipe_search_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796817600000,
+      "tag": "0001_search_document_refreshed_at",
+      "breakpoints": true
     }
   ]
 }

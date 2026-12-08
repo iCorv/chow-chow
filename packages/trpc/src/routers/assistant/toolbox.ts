@@ -3,6 +3,7 @@
  * household-scoped, permission-checked repositories the Library, the Pantry and the
  * recipe page use, so the Assistant can never see more than the member can.
  */
+import type { LibraryListItem } from "@norish/db/repositories/library";
 import type {
   AssistantToolbox,
   RecipeDetail,
@@ -10,13 +11,20 @@ import type {
   RecipeSearchInput,
 } from "@norish/shared-server/assistant/types";
 import type { RecipeDashboardDTO } from "@norish/shared/contracts";
+import type { SearchField } from "@norish/shared/contracts/store-types";
 import {
   listLibrary,
   listLibraryDiscover,
   listLibrarySuggestions,
 } from "@norish/db/repositories/library";
 import { listPantryIngredientsByHousehold } from "@norish/db/repositories/pantry";
+import { nearestRecipeIds } from "@norish/shared-server/assistant/embeddings/search";
 import { addAssistantMemory, deleteAssistantMemory } from "@norish/shared-server/assistant/memory";
+import {
+  fuseRankings,
+  plausibleCalories,
+  searchWords,
+} from "@norish/shared-server/assistant/ranking";
 import { lineReadingsOf } from "@norish/shared-server/ingredients/line-readings";
 import { readRecipeNutrition } from "@norish/shared-server/ingredients/nutrition/recipe-nutrition";
 
@@ -26,6 +34,10 @@ const DEFAULT_LIMIT = 15;
 /** How many candidates without stated calories may be worked out per search. */
 const MAX_WORKED_OUT = 15;
 const DESCRIPTION_LENGTH = 160;
+/** How many recipes each of the word and the meaning search offers to the merge. */
+const POOL = 40;
+/** Nearest vectors asked for before the member's filters and permissions narrow them. */
+const NEAREST = 200;
 
 interface Member {
   userId: string;
@@ -50,9 +62,8 @@ async function caloriesOf(member: Member, recipeId: string): Promise<number | nu
 
   if (!recipe) return null;
   const answer = await readRecipeNutrition(recipe, { householdId: member.householdId });
-  const calories = answer.perServing?.calories;
 
-  return typeof calories === "number" ? Math.round(calories) : null;
+  return plausibleCalories(answer.perServing?.calories);
 }
 
 export function assistantToolbox(member: Member): AssistantToolbox {
@@ -75,27 +86,51 @@ export function assistantToolbox(member: Member): AssistantToolbox {
         return { recipes: [], unknownIngredients, droppedUnknownCalories: 0 };
       }
 
-      const { items } = await listLibrary(member, {
-        limit: input.maxCalories ? 60 : limit,
+      const filters = {
         offset: 0,
-        search: input.text?.trim() || undefined,
-        searchFields: ["title", "description", "ingredients", "tags"],
+        searchFields: ["title", "description", "ingredients", "tags"] as SearchField[],
         tags: input.tags,
         ingredientIds: ingredientIds.length ? ingredientIds : undefined,
-        filterMode: input.ingredientMode === "all" ? "AND" : "OR",
+        filterMode: input.ingredientMode === "all" ? ("AND" as const) : ("OR" as const),
         categories: input.categories,
         maxCookingTime: input.maxMinutes,
         pantryOnly: input.pantryOnly,
         lineReadings: input.pantryOnly
           ? await lineReadingsOf(member.householdId, { of: "visible" })
           : undefined,
-        type: "recipes",
-      });
-      const recipes = items.flatMap((item) => (item.kind === "recipe" ? [item.recipe] : []));
+        type: "recipes" as const,
+      };
+      const recipesOf = (items: LibraryListItem[]) =>
+        items.flatMap((item) => (item.kind === "recipe" ? [item.recipe] : []));
+      const text = input.text?.trim() ?? "";
+      const words = searchWords(text);
+      const pool = input.maxCalories ? 60 : text ? POOL : limit;
+
+      // Words and meaning side by side: the words find what the question names, the
+      // vectors what it means ("something cosy"), each within the member's filters.
+      const nearIds = text ? await nearestRecipeIds(text, NEAREST) : [];
+      const [byWords, byMeaning] = await Promise.all([
+        words || !text || nearIds.length === 0
+          ? listLibrary(member, { ...filters, limit: pool, search: words || undefined })
+          : Promise.resolve({ items: [] }),
+        nearIds.length
+          ? listLibrary(member, { ...filters, limit: nearIds.length, recipeIds: nearIds })
+          : Promise.resolve({ items: [] }),
+      ]);
+      const wordRecipes = recipesOf(byWords.items);
+      const nearRank = new Map(nearIds.map((id, index) => [id, index]));
+      const meaningRecipes = recipesOf(byMeaning.items)
+        .sort((a, b) => nearRank.get(a.id)! - nearRank.get(b.id)!)
+        .slice(0, pool);
+      const byId = new Map([...wordRecipes, ...meaningRecipes].map((r) => [r.id, r]));
+      const recipes = fuseRankings(
+        wordRecipes.map((r) => r.id),
+        meaningRecipes.map((r) => r.id)
+      ).map((id) => byId.get(id)!);
 
       if (!input.maxCalories) {
         return {
-          recipes: recipes.slice(0, limit).map((r) => hitOf(r, r.calories ?? null)),
+          recipes: recipes.slice(0, limit).map((r) => hitOf(r, plausibleCalories(r.calories))),
           unknownIngredients,
           droppedUnknownCalories: 0,
         };
@@ -107,7 +142,7 @@ export function assistantToolbox(member: Member): AssistantToolbox {
 
       for (const recipe of recipes) {
         if (hits.length >= limit) break;
-        let calories = recipe.calories ?? null;
+        let calories = plausibleCalories(recipe.calories);
 
         if (calories === null && workedOut < MAX_WORKED_OUT) {
           workedOut++;
@@ -125,14 +160,13 @@ export function assistantToolbox(member: Member): AssistantToolbox {
 
       if (!recipe) return null;
       const nutrition = await readRecipeNutrition(recipe, { householdId: member.householdId });
-      const calories = nutrition.perServing?.calories;
 
       return {
         id: recipe.id,
         name: recipe.name,
         description: recipe.description ?? null,
         totalMinutes: recipe.totalMinutes ?? null,
-        caloriesPerServing: typeof calories === "number" ? Math.round(calories) : null,
+        caloriesPerServing: plausibleCalories(nutrition.perServing?.calories),
         tags: recipe.tags.map((tag) => tag.name),
         categories: recipe.categories,
         servings: recipe.servings ?? 1,

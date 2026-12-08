@@ -13,12 +13,16 @@ const db = vi.hoisted(() => ({
   listLibrarySuggestions: vi.fn(),
   findRecipeForViewer: vi.fn(),
   readRecipeNutrition: vi.fn(),
+  nearestRecipeIds: vi.fn(),
 }));
 
 vi.mock("@norish/db/repositories/library", () => ({
   listLibrary: db.listLibrary,
   listLibraryDiscover: db.listLibraryDiscover,
   listLibrarySuggestions: db.listLibrarySuggestions,
+}));
+vi.mock("@norish/shared-server/assistant/embeddings/search", () => ({
+  nearestRecipeIds: db.nearestRecipeIds,
 }));
 vi.mock("@norish/db/repositories/pantry", () => ({ listPantryIngredientsByHousehold: vi.fn() }));
 vi.mock("@norish/shared-server/assistant/memory", () => ({
@@ -50,6 +54,68 @@ const recipe = (id: string, calories: number | null) => ({
 describe("assistantToolbox.searchRecipes", () => {
   beforeEach(() => {
     Object.values(db).forEach((fn) => fn.mockReset());
+    db.nearestRecipeIds.mockResolvedValue([]);
+  });
+
+  it("merges word and meaning matches, the member's filters applying to both", async () => {
+    db.nearestRecipeIds.mockResolvedValue(["c", "b", "hidden"]);
+    db.listLibrary.mockImplementation(async (_m: unknown, params: { recipeIds?: string[] }) =>
+      params.recipeIds
+        ? // "hidden" is not the member's to see: the Library query leaves it out.
+          { items: [recipe("b", 400), recipe("c", 500)], total: 2 }
+        : { items: [recipe("a", 300), recipe("b", 400)], total: 2 }
+    );
+
+    const result = await assistantToolbox(member).searchRecipes({
+      text: "something cosy with lentils",
+      maxMinutes: 40,
+    });
+
+    expect(db.nearestRecipeIds).toHaveBeenCalledWith("something cosy with lentils", 200);
+    expect(db.listLibrary).toHaveBeenCalledWith(
+      member,
+      expect.objectContaining({ search: "cosy lentils", maxCookingTime: 40 })
+    );
+    expect(db.listLibrary).toHaveBeenCalledWith(
+      member,
+      expect.objectContaining({ recipeIds: ["c", "b", "hidden"], maxCookingTime: 40 })
+    );
+    expect(result.recipes.map((r) => r.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("asks only by meaning when the question names no food", async () => {
+    db.nearestRecipeIds.mockResolvedValue(["m"]);
+    db.listLibrary.mockResolvedValue({ items: [recipe("m", 300)], total: 1 });
+
+    const result = await assistantToolbox(member).searchRecipes({ text: "what can I make" });
+
+    expect(db.listLibrary).toHaveBeenCalledTimes(1);
+    expect(db.listLibrary).toHaveBeenCalledWith(
+      member,
+      expect.objectContaining({ recipeIds: ["m"] })
+    );
+    expect(result.recipes.map((r) => r.id)).toEqual(["m"]);
+  });
+
+  it("searches by words alone when there are no vectors", async () => {
+    db.listLibrary.mockResolvedValue({ items: [recipe("w", 300)], total: 1 });
+
+    const result = await assistantToolbox(member).searchRecipes({ text: "lentil soup" });
+
+    expect(db.listLibrary).toHaveBeenCalledTimes(1);
+    expect(db.listLibrary).toHaveBeenCalledWith(
+      member,
+      expect.objectContaining({ search: "lentil soup" })
+    );
+    expect(result.recipes.map((r) => r.id)).toEqual(["w"]);
+  });
+
+  it("does not trust an implausible stated calorie figure", async () => {
+    db.listLibrary.mockResolvedValue({ items: [recipe("whole-pot", 3200)], total: 1 });
+
+    const result = await assistantToolbox(member).searchRecipes({});
+
+    expect(result.recipes.map((r) => r.caloriesPerServing)).toEqual([null]);
   });
 
   it("narrows by the foods the catalogue knows and names the ones it does not", async () => {
