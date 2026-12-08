@@ -17,7 +17,6 @@ import {
   listLibraryDiscover,
   listLibrarySuggestions,
 } from "@norish/db/repositories/library";
-import { listPantryIngredientsByHousehold } from "@norish/db/repositories/pantry";
 import { nearestRecipeIds } from "@norish/shared-server/assistant/embeddings/search";
 import { addAssistantMemory, deleteAssistantMemory } from "@norish/shared-server/assistant/memory";
 import { profileFilterSql } from "@norish/shared-server/assistant/profiles/filter";
@@ -31,7 +30,10 @@ import { resolveTags } from "@norish/shared-server/assistant/tags/concepts";
 import { lineReadingsOf } from "@norish/shared-server/ingredients/line-readings";
 import { readRecipeNutrition } from "@norish/shared-server/ingredients/nutrition/recipe-nutrition";
 
+import type { AuthedProcedureContext } from "../../middleware";
+import type { MemberActions } from "./actions";
 import { findRecipeForViewer } from "../recipes/helpers";
+import { memberActions } from "./actions";
 
 /** Compact cards per search: enough for the model to choose well, not to drown in. */
 const DEFAULT_LIMIT = 30;
@@ -88,7 +90,18 @@ async function caloriesOf(member: Member, recipeId: string): Promise<number | nu
   return plausibleCalories(answer.perServing?.calories);
 }
 
-export function assistantToolbox(member: Member): AssistantToolbox {
+/** Everything the Assistant may do for this member: read the library, change their plans. */
+export function assistantToolbox(ctx: AuthedProcedureContext): AssistantToolbox {
+  return {
+    ...recipeTools({ userId: ctx.user.id, householdId: ctx.householdId }),
+    ...memberActions(ctx),
+  };
+}
+
+type RecipeTools = Omit<AssistantToolbox, keyof MemberActions>;
+
+/** The library, the vocabulary and the household memory, read as the member reads them. */
+export function recipeTools(member: Member): RecipeTools {
   return {
     async searchRecipes(input: RecipeSearchInput) {
       const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
@@ -221,10 +234,6 @@ export function assistantToolbox(member: Member): AssistantToolbox {
           ),
         stepCount: recipe.steps.length,
       };
-    },
-
-    async listPantry() {
-      return (await listPantryIngredientsByHousehold(member.householdId)).map((item) => item.name);
     },
 
     async listVocabulary() {

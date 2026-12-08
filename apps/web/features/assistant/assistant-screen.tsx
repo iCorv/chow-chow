@@ -5,14 +5,16 @@ import NextLink from "next/link";
 import {
   ArrowPathIcon,
   BookmarkIcon,
+  CheckIcon,
   PaperAirplaneIcon,
   PhotoIcon,
+  TrashIcon,
   XMarkIcon,
 } from "@heroicons/react/16/solid";
 import { Button, Modal, toast } from "@heroui/react";
 import ReactMarkdown from "react-markdown";
 
-import type { AssistantRecipe, ChatMessage } from "@norish/shared-react/assistant";
+import type { AssistantChange, AssistantRecipe, ChatMessage } from "@norish/shared-react/assistant";
 import { useAssistantChat, useAssistantMemory } from "@norish/shared-react/assistant";
 import { useUploadLimitsQuery } from "@norish/shared-react/config";
 import { usePermissions } from "@norish/shared-react/reader";
@@ -63,7 +65,110 @@ function RecipeCard({ item }: { item: AssistantRecipe }) {
   );
 }
 
-function MessageBubble({ message }: { message: ChatMessage }) {
+/** What the assistant changed in a turn, by area. */
+function ChangeList({ changes }: { changes: AssistantChange[] }) {
+  const s = useAssistantStrings();
+  const areas = [...new Set(changes.map((c) => c.area))];
+
+  return (
+    <div
+      className="bg-surface flex max-w-[95%] min-w-0 flex-col gap-2 rounded-xl px-3 py-2 text-sm"
+      data-testid="assistant-changes"
+    >
+      {areas.map((area) => (
+        <div key={area} className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-muted text-xs font-medium">{s.areas[area]}</span>
+          {[
+            ...new Map(
+              changes.filter((c) => c.area === area).map((c) => [`${c.action}:${c.text}`, c])
+            ),
+          ].map(([key, c]) => (
+            <span key={key} className="flex min-w-0 items-start gap-1.5">
+              <CheckIcon className="text-success mt-0.5 size-4 shrink-0" />
+              <span className="min-w-0 break-words">
+                <span className="text-muted">{s.actions[c.action]}: </span>
+                {c.text}
+              </span>
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Removals the assistant proposed: nothing goes until the member taps Remove. */
+function RemovalCard({
+  message,
+  onConfirm,
+  onKeep,
+}: {
+  message: ChatMessage;
+  onConfirm: () => void;
+  onKeep: () => void;
+}) {
+  const s = useAssistantStrings();
+  const state = message.removalState ?? { status: "proposed" };
+  const removals = message.removals ?? [];
+  const settled = state.status === "removed" || state.status === "dismissed";
+
+  return (
+    <div
+      className={`border-danger/40 flex max-w-[95%] min-w-0 flex-col gap-2 rounded-xl border px-3 py-2 text-sm ${settled ? "opacity-70" : ""}`}
+      data-testid="assistant-removals"
+    >
+      <span className="font-medium">{s.removeTitle}</span>
+      <ul className="flex min-w-0 flex-col gap-0.5">
+        {removals.map((r) => (
+          <li key={`${r.area}-${r.id}`} className="flex min-w-0 items-start gap-1.5">
+            <TrashIcon className="text-danger mt-0.5 size-4 shrink-0" />
+            <span className="min-w-0 break-words">
+              <span className="text-muted">{s.areas[r.area]}: </span>
+              <span className={state.status === "removed" ? "line-through" : undefined}>
+                {r.label}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {state.status === "removed" ? (
+        <span className="text-muted text-xs">{s.removed(state.removed, state.skipped)}</span>
+      ) : state.status === "dismissed" ? (
+        <span className="text-muted text-xs">{s.kept}</span>
+      ) : (
+        <div className="flex justify-end gap-2">
+          <Button
+            isDisabled={state.status === "removing"}
+            size="sm"
+            variant="ghost"
+            onPress={onKeep}
+          >
+            {s.removeKeep}
+          </Button>
+          <Button
+            data-testid="assistant-remove-confirm"
+            isPending={state.status === "removing"}
+            size="sm"
+            variant="danger"
+            onPress={onConfirm}
+          >
+            {state.status === "removing" ? s.removing : s.removeConfirm}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MessageBubble({
+  message,
+  onConfirmRemovals,
+  onKeepAll,
+}: {
+  message: ChatMessage;
+  onConfirmRemovals: () => void;
+  onKeepAll: () => void;
+}) {
   const s = useAssistantStrings();
 
   if (message.role === "user") {
@@ -98,6 +203,10 @@ function MessageBubble({ message }: { message: ChatMessage }) {
             <RecipeCard key={item.recipe.id} item={item} />
           ))}
         </div>
+      ) : null}
+      {message.changes?.length ? <ChangeList changes={message.changes} /> : null}
+      {message.removals?.length ? (
+        <RemovalCard message={message} onConfirm={onConfirmRemovals} onKeep={onKeepAll} />
       ) : null}
     </div>
   );
@@ -168,7 +277,7 @@ export function AssistantScreen() {
   const s = useAssistantStrings();
   const isAIEnabled = usePermissions((p) => p.isAIEnabled);
   const { limits } = useUploadLimitsQuery();
-  const { messages, send, clear, isThinking } = useAssistantChat();
+  const { messages, send, clear, confirmRemovals, keepAll, isThinking } = useAssistantChat();
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<Pending[]>([]);
   const [memoryOpen, setMemoryOpen] = useState(false);
@@ -256,7 +365,16 @@ export function AssistantScreen() {
 
       <div className="flex min-w-0 flex-col gap-4" data-testid="assistant-messages">
         {messages.map((message) => (
-          <MessageBubble key={message.id} message={message} />
+          <MessageBubble
+            key={message.id}
+            message={message}
+            onConfirmRemovals={() =>
+              void confirmRemovals(message.id).catch(() =>
+                toast(s.removeFailed, { variant: "danger" })
+              )
+            }
+            onKeepAll={() => keepAll(message.id)}
+          />
         ))}
         {isThinking ? <p className="text-muted animate-pulse text-sm">{s.thinking}</p> : null}
         <div ref={endRef} />

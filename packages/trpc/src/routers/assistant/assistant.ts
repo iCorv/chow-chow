@@ -6,7 +6,11 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import type { AssistantHistoryMessage } from "@norish/shared-server/assistant/types";
+import type {
+  AssistantChange,
+  AssistantHistoryMessage,
+  AssistantRemoval,
+} from "@norish/shared-server/assistant/types";
 import type { RecipeDashboardDTO } from "@norish/shared/contracts";
 import { isAIEnabled } from "@norish/auth/permissions";
 import { SERVER_CONFIG } from "@norish/config/env-config-server";
@@ -24,6 +28,7 @@ import { formDataInputSchema, getFormDataString, isUploadedFile } from "../../fo
 import { authedProcedure } from "../../middleware";
 import { router } from "../../trpc";
 import { recipeAccess } from "../recipes/helpers";
+import { applyRemovals } from "./actions";
 import { assistantToolbox } from "./toolbox";
 
 export const ASSISTANT_MAX_PHOTOS = 4;
@@ -43,6 +48,10 @@ export interface AssistantReply {
   reply: string;
   recipes: { recipe: RecipeDashboardDTO; reason: string }[];
   memoryChanged: boolean;
+  /** What the Assistant changed in the plan, the Pantry or the shopping list. */
+  changes: AssistantChange[];
+  /** Removals it proposes, for the member to confirm. */
+  removals: AssistantRemoval[];
 }
 
 async function requireAI(): Promise<void> {
@@ -110,8 +119,6 @@ const chat = authedProcedure
         mimeType: file.type,
       }))
     );
-    const member = { userId: ctx.user.id, householdId: ctx.householdId };
-
     let turn;
 
     try {
@@ -120,7 +127,7 @@ const chat = authedProcedure
         message,
         images,
         memories: await listAssistantMemories(ctx.householdId),
-        toolbox: assistantToolbox(member),
+        toolbox: assistantToolbox(ctx),
       });
     } catch (err) {
       log.warn({ err, userId: ctx.user.id }, "Assistant turn failed");
@@ -150,6 +157,8 @@ const chat = authedProcedure
         return recipe ? [{ recipe, reason: pick.reason }] : [];
       }),
       memoryChanged: turn.memoryChanged,
+      changes: turn.changes,
+      removals: turn.removals,
     };
   });
 
@@ -169,4 +178,27 @@ const forgetMemory = authedProcedure
     forgotten: await deleteAssistantMemory(ctx.householdId, input.id),
   }));
 
-export const assistantRouter = router({ chat, memories, forgetMemory });
+/** The removals the member confirmed under an answer, each as the app's own delete. */
+const applyRemovalsProcedure = authedProcedure
+  .input(
+    z.object({
+      removals: z
+        .array(
+          z.object({
+            area: z.enum(["plan", "pantry", "shopping"]),
+            id: z.uuid(),
+            version: z.number().int().positive().nullable(),
+          })
+        )
+        .min(1)
+        .max(100),
+    })
+  )
+  .mutation(async ({ ctx, input }) => applyRemovals(ctx, input.removals));
+
+export const assistantRouter = router({
+  chat,
+  memories,
+  forgetMemory,
+  applyRemovals: applyRemovalsProcedure,
+});

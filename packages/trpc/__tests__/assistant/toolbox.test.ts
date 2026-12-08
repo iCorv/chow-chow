@@ -5,7 +5,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { assistantToolbox } from "../../src/routers/assistant/toolbox";
+import { recipeTools } from "../../src/routers/assistant/toolbox";
 
 const db = vi.hoisted(() => ({
   listLibrary: vi.fn(),
@@ -59,7 +59,7 @@ const recipe = (id: string, calories: number | null) => ({
   },
 });
 
-describe("assistantToolbox.searchRecipes", () => {
+describe("recipeTools.searchRecipes", () => {
   beforeEach(() => {
     Object.values(db).forEach((fn) => fn.mockReset());
     db.nearestRecipeIds.mockResolvedValue([]);
@@ -70,7 +70,7 @@ describe("assistantToolbox.searchRecipes", () => {
     db.resolveTags.mockResolvedValue({ groups: [["abendessen", "dinner"]], unknown: ["brunch"] });
     db.listLibrary.mockResolvedValue({ items: [recipe("r-1", 300)], total: 1 });
 
-    const result = await assistantToolbox(member).searchRecipes({ tags: ["dinner", "brunch"] });
+    const result = await recipeTools(member).searchRecipes({ tags: ["dinner", "brunch"] });
 
     expect(db.resolveTags).toHaveBeenCalledWith(["dinner", "brunch"]);
     expect(db.listLibrary).toHaveBeenCalledWith(
@@ -83,7 +83,7 @@ describe("assistantToolbox.searchRecipes", () => {
   it("narrows by the recipes' profiles", async () => {
     db.listLibrary.mockResolvedValue({ items: [], total: 0 });
 
-    await assistantToolbox(member).searchRecipes({ profile: { heaviness: ["light"] } });
+    await recipeTools(member).searchRecipes({ profile: { heaviness: ["light"] } });
 
     expect(db.listLibrary).toHaveBeenCalledWith(
       member,
@@ -101,7 +101,7 @@ describe("assistantToolbox.searchRecipes", () => {
     });
     db.profileLinesOf.mockResolvedValue(new Map([["p", "main · light · easy — Fresh."]]));
 
-    const result = await assistantToolbox(member).searchRecipes({});
+    const result = await recipeTools(member).searchRecipes({});
 
     expect(result.recipes.map((r) => [r.id, r.profile, r.description])).toEqual([
       ["p", "main · light · easy — Fresh.", null],
@@ -118,7 +118,7 @@ describe("assistantToolbox.searchRecipes", () => {
         : { items: [recipe("a", 300), recipe("b", 400)], total: 2 }
     );
 
-    const result = await assistantToolbox(member).searchRecipes({
+    const result = await recipeTools(member).searchRecipes({
       text: "something cosy with lentils",
       maxMinutes: 40,
     });
@@ -139,7 +139,7 @@ describe("assistantToolbox.searchRecipes", () => {
     db.nearestRecipeIds.mockResolvedValue(["m"]);
     db.listLibrary.mockResolvedValue({ items: [recipe("m", 300)], total: 1 });
 
-    const result = await assistantToolbox(member).searchRecipes({ text: "what can I make" });
+    const result = await recipeTools(member).searchRecipes({ text: "what can I make" });
 
     expect(db.listLibrary).toHaveBeenCalledTimes(1);
     expect(db.listLibrary).toHaveBeenCalledWith(
@@ -152,7 +152,7 @@ describe("assistantToolbox.searchRecipes", () => {
   it("searches by words alone when there are no vectors", async () => {
     db.listLibrary.mockResolvedValue({ items: [recipe("w", 300)], total: 1 });
 
-    const result = await assistantToolbox(member).searchRecipes({ text: "lentil soup" });
+    const result = await recipeTools(member).searchRecipes({ text: "lentil soup" });
 
     expect(db.listLibrary).toHaveBeenCalledTimes(1);
     expect(db.listLibrary).toHaveBeenCalledWith(
@@ -165,7 +165,7 @@ describe("assistantToolbox.searchRecipes", () => {
   it("does not trust an implausible stated calorie figure", async () => {
     db.listLibrary.mockResolvedValue({ items: [recipe("whole-pot", 3200)], total: 1 });
 
-    const result = await assistantToolbox(member).searchRecipes({});
+    const result = await recipeTools(member).searchRecipes({});
 
     expect(result.recipes.map((r) => r.caloriesPerServing)).toEqual([null]);
   });
@@ -176,7 +176,7 @@ describe("assistantToolbox.searchRecipes", () => {
     }));
     db.listLibrary.mockResolvedValue({ items: [recipe("r-1", 300)], total: 1 });
 
-    const result = await assistantToolbox(member).searchRecipes({
+    const result = await recipeTools(member).searchRecipes({
       ingredients: ["Spargel", "Drachenfrucht"],
       ingredientMode: "all",
     });
@@ -208,7 +208,7 @@ describe("assistantToolbox.searchRecipes", () => {
       r.id === "unstated" ? { perServing: { calories: 410.4 } } : { perServing: null }
     );
 
-    const result = await assistantToolbox(member).searchRecipes({ maxCalories: 500 });
+    const result = await recipeTools(member).searchRecipes({ maxCalories: 500 });
 
     expect(result.recipes.map((r) => [r.id, r.caloriesPerServing])).toEqual([
       ["light", 350],
@@ -220,7 +220,7 @@ describe("assistantToolbox.searchRecipes", () => {
   it("searches nothing when none of the foods is known", async () => {
     db.listLibrarySuggestions.mockResolvedValue({ ingredients: [] });
 
-    const result = await assistantToolbox(member).searchRecipes({ ingredients: ["Drachenfrucht"] });
+    const result = await recipeTools(member).searchRecipes({ ingredients: ["Drachenfrucht"] });
 
     expect(db.listLibrary).not.toHaveBeenCalled();
     expect(result).toEqual({

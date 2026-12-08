@@ -53,13 +53,105 @@ export interface RecipeDetail extends RecipeHit {
   stepCount: number;
 }
 
+export const PLAN_SLOTS = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
+export type PlanSlot = (typeof PLAN_SLOTS)[number];
+
+/** One entry of the household's own meal plan: a recipe or a note. */
+export interface PlannedEntry {
+  id: string;
+  date: string;
+  slot: PlanSlot;
+  recipeId: string | null;
+  /** The recipe's name, or the note's text. */
+  title: string;
+  isNote: boolean;
+}
+
+export interface PantryFood {
+  id: string;
+  name: string;
+}
+
+export interface ShoppingLine {
+  id: string;
+  /** As the list shows it: amount, unit and name. */
+  text: string;
+  done: boolean;
+  /** The recipe the line came from, if any. */
+  recipe: string | null;
+}
+
+/** Where the Assistant may change something on the member's behalf. */
+export type AssistantArea = "plan" | "pantry" | "shopping";
+
+export type AssistantChangeAction =
+  "planned" | "moved" | "added" | "edited" | "checked" | "unchecked";
+
+/** One change the Assistant made in a turn, shown to the member under the answer. */
+export interface AssistantChange {
+  area: AssistantArea;
+  action: AssistantChangeAction;
+  /** The entry, food or line it concerns, as the member reads it. */
+  text: string;
+}
+
+/**
+ * One removal the Assistant proposes. Nothing is removed in the turn: the member confirms
+ * it with a tap, which sends it back with the version it was proposed at.
+ */
+export interface AssistantRemoval {
+  area: AssistantArea;
+  id: string;
+  /** Of a plan entry or a shopping line; a pantry food has none. */
+  version: number | null;
+  label: string;
+}
+
+/** A tool's answer: what it did, or why not, in words the model can relay. */
+export type ActionResult<T = Record<string, unknown>> =
+  ({ ok: true } & T) | { ok: false; error: string };
+
 export interface AssistantToolbox {
   searchRecipes(input: RecipeSearchInput): Promise<RecipeSearchResult>;
   getRecipe(id: string): Promise<RecipeDetail | null>;
-  listPantry(): Promise<string[]>;
   listVocabulary(): Promise<{ tags: string[]; categories: string[] }>;
   remember(text: string): Promise<{ id: string; text: string } | null>;
   forget(id: string): Promise<boolean>;
+
+  listMealPlan(from: string, to: string): Promise<PlannedEntry[]>;
+  planMeal(entry: {
+    date: string;
+    slot: PlanSlot;
+    recipeId?: string;
+    note?: string;
+  }): Promise<ActionResult<{ entry: PlannedEntry }>>;
+  movePlannedMeal(change: {
+    id: string;
+    date?: string;
+    slot?: PlanSlot;
+  }): Promise<ActionResult<{ entry: PlannedEntry }>>;
+
+  listPantry(): Promise<PantryFood[]>;
+  addToPantry(names: readonly string[]): Promise<{ added: string[]; failed: string[] }>;
+
+  listShoppingList(): Promise<ShoppingLine[]>;
+  addToShoppingList(
+    items: ReadonlyArray<{ name: string; amount?: number | null; unit?: string | null }>
+  ): Promise<ActionResult<{ added: string[] }>>;
+  /** The recipe's foods at `servings`, leaving out those the pantry holds unless asked. */
+  addRecipeToShoppingList(input: {
+    recipeId: string;
+    servings?: number;
+    includePantryFoods?: boolean;
+  }): Promise<ActionResult<{ recipe: string; added: string[]; inPantry: string[] }>>;
+  editShoppingLine(id: string, text: string): Promise<ActionResult<{ line: string }>>;
+  setShoppingLinesDone(
+    ids: readonly string[],
+    done: boolean
+  ): Promise<ActionResult<{ lines: string[] }>>;
+
+  /** The removals the ids name, checked against the household; unknown ids are left out. */
+  proposeRemovals(area: AssistantArea, ids: readonly string[]): Promise<AssistantRemoval[]>;
 }
 
 export interface AssistantHistoryMessage {
@@ -76,4 +168,6 @@ export interface AssistantTurnResult {
   reply: string;
   picks: AssistantPick[];
   memoryChanged: boolean;
+  changes: AssistantChange[];
+  removals: AssistantRemoval[];
 }
