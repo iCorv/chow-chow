@@ -9,7 +9,7 @@ import { z } from "zod";
 /** Bump to have every recipe profiled again after a change to the prompt or schema. */
 export const PROFILE_VERSION = 1;
 
-const COURSES = [
+export const PROFILE_COURSES = [
   "main",
   "side",
   "starter",
@@ -26,7 +26,7 @@ const SEASONS = ["spring", "summer", "autumn", "winter", "all year"] as const;
 
 // Every field required and no length limits: strict JSON-schema output accepts no other shape.
 export const recipeProfileSchema = z.object({
-  course: z.enum(COURSES),
+  course: z.enum(PROFILE_COURSES),
   heaviness: z.enum(["light", "medium", "hearty"]),
   effort: z.enum(["minimal", "easy", "moderate", "involved"]),
   served: z.enum(["warm", "cold", "either"]),

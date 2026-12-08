@@ -101,6 +101,8 @@ export type LibraryListParams = {
    * synonyms). They join `tags` and the ingredients in the All/Any group.
    */
   tagGroups?: string[][];
+  /** Fork: further conditions on `recipes`, such as the Assistant's profile filters. */
+  where?: SQL[];
 };
 
 /** One row of the Library, discriminated by what kind of thing it is. */
@@ -153,6 +155,7 @@ function hasRecipeOnlyFilter(params: LibraryListParams): boolean {
     (params.categories?.length ?? 0) > 0 ||
     (params.tags?.length ?? 0) > 0 ||
     (params.tagGroups?.length ?? 0) > 0 ||
+    (params.where?.length ?? 0) > 0 ||
     (params.ingredientIds?.length ?? 0) > 0 ||
     params.favoritesOnly === true ||
     params.pantryOnly === true ||
@@ -229,6 +232,7 @@ export async function listLibrary(
 
     if (policyCondition) conditions.push(policyCondition as SQL);
     if (from?.length) conditions.push(inArray(recipes.householdId, from));
+    if (params.where?.length) conditions.push(...params.where);
     if (params.recipeIds) {
       conditions.push(params.recipeIds.length ? inArray(recipes.id, params.recipeIds) : sql`false`);
     }

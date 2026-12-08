@@ -12,11 +12,13 @@ import {
   testHouseholdOf,
 } from "@norish/db/__tests__/helpers/db-test-helpers";
 import { RepositoryTestBase } from "@norish/db/__tests__/helpers/repository-test-base";
+import { listLibrary } from "@norish/db/repositories/library";
 import { recipes, recipeTags, tags } from "@norish/db/schema";
 import { entryFold } from "@norish/shared/lib/fold-name";
 
 import { backgroundModel } from "../../src/assistant/background-model";
 import { runAssistantMigrations } from "../../src/assistant/migrate";
+import { profileFilterSql } from "../../src/assistant/profiles/filter";
 import { profileLinesOf } from "../../src/assistant/profiles/store";
 import { sweepRecipeProfiles } from "../../src/assistant/profiles/sweeper";
 import { resolveTags, sweepTagConcepts } from "../../src/assistant/tags/concepts";
@@ -101,6 +103,32 @@ describe("recipe profiles", () => {
     await createTestRecipe(ownerId, { name: "Pie" });
     expect(await sweepRecipeProfiles()).toEqual({ profiled: 2, unchanged: 0, failed: 0 });
     expect(profileModel.doGenerateCalls.length).toBe(calls + 1);
+  });
+
+  it("filters the Library on profiles, leaving out recipes without one", async () => {
+    await createTestRecipe(ownerId, { name: "Green salad" });
+    await createTestRecipe(ownerId, { name: "Beef stew" });
+    await sweepRecipeProfiles();
+    await createTestRecipe(ownerId, { name: "Unprofiled salad" });
+    const names = async (filter: Parameters<typeof profileFilterSql>[0]) =>
+      (
+        await listLibrary(
+          { userId: ownerId, householdId: testHouseholdOf(ownerId) },
+          { limit: 50, type: "recipes", sortMode: "titleAsc", where: [profileFilterSql(filter)!] }
+        )
+      ).items.flatMap((item) => (item.kind === "recipe" ? [item.recipe.name] : []));
+
+    expect(await names({ heaviness: ["light", "medium"] })).toEqual(["Green salad"]);
+    expect(await names({ heaviness: ["hearty"], course: ["main"] })).toEqual(
+      expect.arrayContaining(["Beef stew"])
+    );
+    expect(await names({ heaviness: ["hearty"] })).not.toContain("Green salad");
+    expect(await names({ served: "warm" })).toEqual(
+      expect.arrayContaining(["Beef stew", "Green salad"])
+    );
+    expect(await names({ makeAhead: true })).toEqual([]);
+    expect(await names({ occasion: "guests" })).toEqual([]);
+    expect(profileFilterSql({})).toBeUndefined();
   });
 
   it("leaves a recipe the model skipped alone for a while", async () => {

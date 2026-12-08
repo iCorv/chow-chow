@@ -4,6 +4,7 @@
  * implementation reads through the same household-scoped, permission-checked
  * functions the rest of the app uses, so the Assistant sees no more than the member.
  */
+import type { ProfileFilter } from "./profiles/filter";
 
 export interface RecipeSearchInput {
   /** Words to find in titles, descriptions, ingredients and tags. */
@@ -19,6 +20,8 @@ export interface RecipeSearchInput {
   maxCalories?: number;
   /** Only recipes the household's Pantry covers, most covered first. */
   pantryOnly?: boolean;
+  /** On the recipes' profiles; recipes not profiled yet are left out while one is set. */
+  profile?: ProfileFilter;
   limit?: number;
 }
 

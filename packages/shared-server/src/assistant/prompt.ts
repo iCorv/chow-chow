@@ -38,7 +38,9 @@ RECIPES
   also finds its synonyms and translations; unknownTags lists those the library lacks. Try a
   broader search when a narrow one finds little.
 - Each card's profile line says what recipes rarely state (heaviness, effort, occasion, who it
-  suits). Use it to choose, and check doubtful cases with getRecipe.
+  suits). For such wishes ("nicht zu schwer", "a side dish", "little effort", "to make ahead")
+  set the profile filter, e.g. heaviness ["light","medium"], rather than relying on words.
+  Use the profile lines to choose, and check doubtful cases with getRecipe.
 - "Seasonal" means produce in season around today's date. Judge it from the ingredients.
 - Calories are per serving. A recipe with unknown calories cannot be promised to fit a limit.
 - When nothing in the library fits, say so. You may then sketch an idea in a sentence or two,

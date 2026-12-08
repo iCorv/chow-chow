@@ -20,6 +20,7 @@ import {
 import { listPantryIngredientsByHousehold } from "@norish/db/repositories/pantry";
 import { nearestRecipeIds } from "@norish/shared-server/assistant/embeddings/search";
 import { addAssistantMemory, deleteAssistantMemory } from "@norish/shared-server/assistant/memory";
+import { profileFilterSql } from "@norish/shared-server/assistant/profiles/filter";
 import { profileLinesOf } from "@norish/shared-server/assistant/profiles/store";
 import {
   fuseRankings,
@@ -111,10 +112,12 @@ export function assistantToolbox(member: Member): AssistantToolbox {
       const resolvedTags = input.tags?.length
         ? await resolveTags(input.tags)
         : { groups: [], unknown: [] };
+      const profileWhere = input.profile ? profileFilterSql(input.profile) : undefined;
       const filters = {
         offset: 0,
         searchFields: ["title", "description", "ingredients", "tags"] as SearchField[],
         tagGroups: resolvedTags.groups.length ? resolvedTags.groups : undefined,
+        where: profileWhere ? [profileWhere] : undefined,
         ingredientIds: ingredientIds.length ? ingredientIds : undefined,
         filterMode: input.ingredientMode === "all" ? ("AND" as const) : ("OR" as const),
         categories: input.categories,

@@ -80,6 +80,17 @@ describe("assistantToolbox.searchRecipes", () => {
     expect(result.unknownTags).toEqual(["brunch"]);
   });
 
+  it("narrows by the recipes' profiles", async () => {
+    db.listLibrary.mockResolvedValue({ items: [], total: 0 });
+
+    await assistantToolbox(member).searchRecipes({ profile: { heaviness: ["light"] } });
+
+    expect(db.listLibrary).toHaveBeenCalledWith(
+      member,
+      expect.objectContaining({ where: [expect.anything()] })
+    );
+  });
+
   it("gives compact cards, a profile standing in for the description", async () => {
     db.listLibrary.mockResolvedValue({
       items: [

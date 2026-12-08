@@ -21,6 +21,7 @@ import { AIDisabledError } from "../ai/runtime/errors";
 import { createModelsFromConfig } from "../ai/runtime/providers";
 import { getAIConfig } from "../config/server-config-loader";
 import { aiLogger } from "../logger";
+import { PROFILE_COURSES } from "./profiles/profile";
 import { assistantInstructions } from "./prompt";
 
 /** How many model steps (tool rounds) one turn may take. */
@@ -50,6 +51,24 @@ const searchInput = z.object({
   maxMinutes: z.number().int().positive().max(1440).optional(),
   maxCalories: z.number().int().positive().max(5000).optional().describe("Per serving"),
   pantryOnly: z.boolean().optional().describe("Only recipes the household's pantry covers"),
+  profile: z
+    .object({
+      course: z.array(z.enum(PROFILE_COURSES)).max(6).optional(),
+      heaviness: z
+        .array(z.enum(["light", "medium", "hearty"]))
+        .max(3)
+        .optional(),
+      effort: z
+        .array(z.enum(["minimal", "easy", "moderate", "involved"]))
+        .max(4)
+        .optional(),
+      served: z.enum(["warm", "cold"]).optional(),
+      occasion: z.string().max(40).optional().describe("One, e.g. guests, weeknight, meal prep"),
+      suits: z.string().max(40).optional().describe("One diet or eater, e.g. vegetarian, kids"),
+      makeAhead: z.boolean().optional(),
+    })
+    .optional()
+    .describe("Filters on the recipes' profiles, for what recipe text rarely says"),
   limit: z.number().int().min(1).max(40).optional(),
 });
 
