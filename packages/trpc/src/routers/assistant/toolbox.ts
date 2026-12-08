@@ -20,20 +20,25 @@ import {
 import { listPantryIngredientsByHousehold } from "@norish/db/repositories/pantry";
 import { nearestRecipeIds } from "@norish/shared-server/assistant/embeddings/search";
 import { addAssistantMemory, deleteAssistantMemory } from "@norish/shared-server/assistant/memory";
+import { profileLinesOf } from "@norish/shared-server/assistant/profiles/store";
 import {
   fuseRankings,
   plausibleCalories,
   searchWords,
 } from "@norish/shared-server/assistant/ranking";
+import { resolveTags } from "@norish/shared-server/assistant/tags/concepts";
 import { lineReadingsOf } from "@norish/shared-server/ingredients/line-readings";
 import { readRecipeNutrition } from "@norish/shared-server/ingredients/nutrition/recipe-nutrition";
 
 import { findRecipeForViewer } from "../recipes/helpers";
 
-const DEFAULT_LIMIT = 15;
+/** Compact cards per search: enough for the model to choose well, not to drown in. */
+const DEFAULT_LIMIT = 30;
+const MAX_LIMIT = 40;
+const CARD_TAGS = 6;
 /** How many candidates without stated calories may be worked out per search. */
 const MAX_WORKED_OUT = 15;
-const DESCRIPTION_LENGTH = 160;
+const DESCRIPTION_LENGTH = 120;
 /** How many recipes each of the word and the meaning search offers to the merge. */
 const POOL = 40;
 /** Nearest vectors asked for before the member's filters and permissions narrow them. */
@@ -46,16 +51,30 @@ interface Member {
   householdId: string;
 }
 
-function hitOf(recipe: RecipeDashboardDTO, calories: number | null): RecipeHit {
-  return {
-    id: recipe.id,
-    name: recipe.name,
-    description: recipe.description ? recipe.description.slice(0, DESCRIPTION_LENGTH) : null,
-    totalMinutes: recipe.totalMinutes ?? null,
-    caloriesPerServing: calories,
-    tags: recipe.tags.map((tag) => tag.name),
-    categories: recipe.categories,
-  };
+interface Found {
+  recipe: RecipeDashboardDTO;
+  calories: number | null;
+}
+
+/** Compact cards: a recipe's profile stands in for its description where it has one. */
+async function cardsOf(found: readonly Found[]): Promise<RecipeHit[]> {
+  const profiles = await profileLinesOf(found.map((f) => f.recipe.id));
+
+  return found.map(({ recipe, calories }) => {
+    const profile = profiles.get(recipe.id) ?? null;
+
+    return {
+      id: recipe.id,
+      name: recipe.name,
+      description:
+        !profile && recipe.description ? recipe.description.slice(0, DESCRIPTION_LENGTH) : null,
+      totalMinutes: recipe.totalMinutes ?? null,
+      caloriesPerServing: calories,
+      tags: recipe.tags.slice(0, CARD_TAGS).map((tag) => tag.name),
+      categories: recipe.categories,
+      profile,
+    };
+  });
 }
 
 /** Calories per serving as the recipe page shows them: stated, else worked out. */
@@ -71,7 +90,7 @@ async function caloriesOf(member: Member, recipeId: string): Promise<number | nu
 export function assistantToolbox(member: Member): AssistantToolbox {
   return {
     async searchRecipes(input: RecipeSearchInput) {
-      const limit = Math.min(input.limit ?? DEFAULT_LIMIT, 25);
+      const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
       const ingredientIds: string[] = [];
       const unknownIngredients: string[] = [];
 
@@ -85,13 +104,17 @@ export function assistantToolbox(member: Member): AssistantToolbox {
 
       // Every food asked for is unknown: there is nothing to narrow by, so say so.
       if (input.ingredients?.length && ingredientIds.length === 0 && !input.text) {
-        return { recipes: [], unknownIngredients, droppedUnknownCalories: 0 };
+        return { recipes: [], unknownIngredients, droppedUnknownCalories: 0, unknownTags: [] };
       }
 
+      // A tag stands for its synonyms and translations; one the library lacks is reported.
+      const resolvedTags = input.tags?.length
+        ? await resolveTags(input.tags)
+        : { groups: [], unknown: [] };
       const filters = {
         offset: 0,
         searchFields: ["title", "description", "ingredients", "tags"] as SearchField[],
-        tags: input.tags,
+        tagGroups: resolvedTags.groups.length ? resolvedTags.groups : undefined,
         ingredientIds: ingredientIds.length ? ingredientIds : undefined,
         filterMode: input.ingredientMode === "all" ? ("AND" as const) : ("OR" as const),
         categories: input.categories,
@@ -106,7 +129,7 @@ export function assistantToolbox(member: Member): AssistantToolbox {
         items.flatMap((item) => (item.kind === "recipe" ? [item.recipe] : []));
       const text = input.text?.trim() ?? "";
       const words = searchWords(text);
-      const pool = input.maxCalories ? 60 : text ? POOL : limit;
+      const pool = Math.max(input.maxCalories ? 60 : text ? POOL : limit, limit);
 
       // Words and meaning side by side: the words find what the question names, the
       // vectors what it means ("something cosy"), each within the member's filters.
@@ -134,13 +157,18 @@ export function assistantToolbox(member: Member): AssistantToolbox {
 
       if (!input.maxCalories) {
         return {
-          recipes: recipes.slice(0, limit).map((r) => hitOf(r, plausibleCalories(r.calories))),
+          recipes: await cardsOf(
+            recipes
+              .slice(0, limit)
+              .map((recipe) => ({ recipe, calories: plausibleCalories(recipe.calories) }))
+          ),
           unknownIngredients,
           droppedUnknownCalories: 0,
+          unknownTags: resolvedTags.unknown,
         };
       }
 
-      const hits: RecipeHit[] = [];
+      const hits: Found[] = [];
       let workedOut = 0;
       let droppedUnknownCalories = 0;
 
@@ -153,17 +181,25 @@ export function assistantToolbox(member: Member): AssistantToolbox {
           calories = await caloriesOf(member, recipe.id);
         }
         if (calories === null) droppedUnknownCalories++;
-        else if (calories <= input.maxCalories) hits.push(hitOf(recipe, calories));
+        else if (calories <= input.maxCalories) hits.push({ recipe, calories });
       }
 
-      return { recipes: hits, unknownIngredients, droppedUnknownCalories };
+      return {
+        recipes: await cardsOf(hits),
+        unknownIngredients,
+        droppedUnknownCalories,
+        unknownTags: resolvedTags.unknown,
+      };
     },
 
     async getRecipe(id: string): Promise<RecipeDetail | null> {
       const recipe = await findRecipeForViewer(member, id).catch(() => null);
 
       if (!recipe) return null;
-      const nutrition = await readRecipeNutrition(recipe, { householdId: member.householdId });
+      const [nutrition, profiles] = await Promise.all([
+        readRecipeNutrition(recipe, { householdId: member.householdId }),
+        profileLinesOf([recipe.id]),
+      ]);
 
       return {
         id: recipe.id,
@@ -173,6 +209,7 @@ export function assistantToolbox(member: Member): AssistantToolbox {
         caloriesPerServing: plausibleCalories(nutrition.perServing?.calories),
         tags: recipe.tags.map((tag) => tag.name),
         categories: recipe.categories,
+        profile: profiles.get(recipe.id) ?? null,
         servings: recipe.servings ?? 1,
         ingredients: recipe.recipeIngredients
           .slice(0, 40)

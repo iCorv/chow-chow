@@ -42,6 +42,10 @@ async function createStore(): Promise<boolean> {
         "embedded_at" timestamp with time zone NOT NULL
       )`)
     );
+    // Which profile the vector includes: a new profile means a new vector.
+    await db.execute(
+      sql`ALTER TABLE "assistant_recipe_embeddings" ADD COLUMN IF NOT EXISTS "profile_hash" text`
+    );
     await db.execute(
       sql`CREATE INDEX IF NOT EXISTS "idx_assistant_recipe_embeddings_hnsw"
         ON "assistant_recipe_embeddings" USING hnsw ("embedding" vector_cosine_ops)`

@@ -96,6 +96,11 @@ export type LibraryListParams = {
   withMatch?: boolean;
   /** Fork: only these recipes (the Assistant's nearest neighbours), every other filter still applies. */
   recipeIds?: string[];
+  /**
+   * Fork: tag groups, each a set of tag names any one of which will do (a tag and its
+   * synonyms). They join `tags` and the ingredients in the All/Any group.
+   */
+  tagGroups?: string[][];
 };
 
 /** One row of the Library, discriminated by what kind of thing it is. */
@@ -147,6 +152,7 @@ function hasRecipeOnlyFilter(params: LibraryListParams): boolean {
     params.maxCookingTime !== undefined ||
     (params.categories?.length ?? 0) > 0 ||
     (params.tags?.length ?? 0) > 0 ||
+    (params.tagGroups?.length ?? 0) > 0 ||
     (params.ingredientIds?.length ?? 0) > 0 ||
     params.favoritesOnly === true ||
     params.pantryOnly === true ||
@@ -274,6 +280,10 @@ export async function listLibrary(
       tagAndIngredientClauses.push(
         recipeCarriesFoldsSql("tag", tags, filterMode === "AND" ? folds.size : 1)
       );
+    }
+
+    for (const group of params.tagGroups ?? []) {
+      tagAndIngredientClauses.push(recipeCarriesFoldsSql("tag", group, 1));
     }
 
     for (const id of new Set(ingredientIds)) {

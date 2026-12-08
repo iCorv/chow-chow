@@ -41,12 +41,16 @@ const searchInput = z.object({
     .optional()
     .describe("Foods the recipe should use"),
   ingredientMode: z.enum(["all", "any"]).optional(),
-  tags: z.array(z.string().max(60)).max(8).optional(),
+  tags: z
+    .array(z.string().max(60))
+    .max(8)
+    .optional()
+    .describe("Tags in any language or spelling; each also finds its synonyms and translations"),
   categories: z.array(z.string().max(60)).max(8).optional(),
   maxMinutes: z.number().int().positive().max(1440).optional(),
   maxCalories: z.number().int().positive().max(5000).optional().describe("Per serving"),
   pantryOnly: z.boolean().optional().describe("Only recipes the household's pantry covers"),
-  limit: z.number().int().min(1).max(25).optional(),
+  limit: z.number().int().min(1).max(40).optional(),
 });
 
 export interface AssistantTurnInput {
@@ -73,7 +77,7 @@ export async function runAssistantTurn(input: AssistantTurnInput): Promise<Assis
   const tools = {
     searchRecipes: tool({
       description:
-        "Search the household's recipe library. Returns up to `limit` recipes (default 15) with time, calories per serving, tags and categories.",
+        "Search the household's recipe library by words and by meaning. Returns up to `limit` compact cards (default 30), best first: time, calories per serving, tags, and a profile line (course, heaviness, effort, served warm or cold, season, occasions, who it suits, make-ahead, what it uses up).",
       inputSchema: searchInput,
       execute: async (args) => {
         const result = await toolbox.searchRecipes(args);

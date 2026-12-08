@@ -23,7 +23,7 @@ import { deleteSessionsAndVerifications } from "@norish/auth/secondary-storage";
 import { initializeServerConfig, SERVER_CONFIG } from "@norish/config/env-config-server";
 import { initializeQueues } from "@norish/queue/registry";
 import { startWorkers } from "@norish/queue/start-workers";
-import { startEmbeddingSweeper } from "@norish/shared-server/assistant/embeddings/sweeper";
+import { startAssistantBackground } from "@norish/shared-server/assistant/background";
 import { runAssistantMigrations } from "@norish/shared-server/assistant/migrate";
 import { stopEmbeddedParser } from "@norish/shared-server/embedded-parser";
 import { serverLogger as log, redactUrl } from "@norish/shared-server/logger";
@@ -113,8 +113,8 @@ async function main() {
   log.info("-".repeat(50));
 
   await startWorkers();
-  // Fork: keep the Assistant's recipe vectors current (a no-op without pgvector or a key).
-  startEmbeddingSweeper();
+  // Fork: the Assistant's tag concepts, recipe profiles and vectors, kept current.
+  startAssistantBackground();
   log.info("-".repeat(50));
 
   const { server, hostname, port } = await createServer();

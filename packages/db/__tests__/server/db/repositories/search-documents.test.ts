@@ -155,6 +155,54 @@ describe("stored search documents", () => {
     expect(await names({ recipeIds: [] })).toEqual([]);
   });
 
+  it("filters by tag groups: any tag of a group, every group", async () => {
+    const db = getTestDb();
+    const tagged = async (name: string, tagNames: string[]) => {
+      const made = await createTestRecipe(ownerId, { name });
+
+      for (const tagName of tagNames) {
+        const [tag] = await db
+          .insert(tags)
+          .values({
+            householdId: testHouseholdOf(ownerId),
+            name: tagName,
+            nameFold: tagName.toLowerCase(),
+          })
+          .onConflictDoNothing()
+          .returning();
+        const id =
+          tag?.id ??
+          (
+            await db
+              .select({ id: tags.id })
+              .from(tags)
+              .where(eq(tags.nameFold, tagName.toLowerCase()))
+          )[0]!.id;
+
+        await db.insert(recipeTags).values({ recipeId: made.id, tagId: id });
+      }
+    };
+
+    await tagged("German", ["abendessen", "vegetarisch"]);
+    await tagged("English", ["dinner"]);
+    await tagged("Lunch", ["mittagessen", "vegetarisch"]);
+    const names = async (tagGroups: string[][], filterMode: "AND" | "OR" = "AND") =>
+      (
+        await listLibrary(
+          { userId: ownerId, householdId: testHouseholdOf(ownerId) },
+          { limit: 50, type: "recipes", sortMode: "titleAsc", tagGroups, filterMode }
+        )
+      ).items.flatMap((item) => (item.kind === "recipe" ? [item.recipe.name] : []));
+
+    expect(await names([["abendessen", "dinner"]])).toEqual(["English", "German"]);
+    expect(await names([["abendessen", "dinner"], ["vegetarisch"]])).toEqual(["German"]);
+    expect(await names([["abendessen", "dinner"], ["vegetarisch"]], "OR")).toEqual([
+      "English",
+      "German",
+      "Lunch",
+    ]);
+  });
+
   it("ranks a title match above a steps match", async () => {
     await createTestRecipe(ownerId, { name: "Fennel gratin" });
     const other = await createTestRecipe(ownerId, { name: "Roast fish" });

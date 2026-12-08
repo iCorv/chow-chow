@@ -22,6 +22,7 @@ import { EMBEDDING_DIMENSIONS, embeddingSetup } from "../../src/assistant/embedd
 import { nearestRecipeIds } from "../../src/assistant/embeddings/search";
 import { embeddingStoreReady } from "../../src/assistant/embeddings/store";
 import { sweepRecipeEmbeddings } from "../../src/assistant/embeddings/sweeper";
+import { runAssistantMigrations } from "../../src/assistant/migrate";
 
 vi.mock("../../src/assistant/embeddings/config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/assistant/embeddings/config")>()),
@@ -52,6 +53,7 @@ describe("the Assistant's recipe vectors", () => {
 
   beforeAll(async () => {
     await testBase.setup();
+    await runAssistantMigrations();
     vi.mocked(embeddingSetup).mockResolvedValue({ model, modelId: "fake-words" });
     available = await embeddingStoreReady();
   });
@@ -112,6 +114,22 @@ describe("the Assistant's recipe vectors", () => {
       .where(eq(recipes.id, made.id));
     expect(await sweepRecipeEmbeddings()).toEqual({ embedded: 1, unchanged: 0 });
     expect((await nearestRecipeIds("minted", 5))[0]).toBe(made.id);
+  });
+
+  it("embeds a recipe again once it has a profile, which then finds it", async (ctx) => {
+    if (!available) ctx.skip();
+    const made = await createTestRecipe(ownerId, { name: "Bean pot" });
+
+    await sweepRecipeEmbeddings();
+    expect(await sweepRecipeEmbeddings()).toEqual({ embedded: 0, unchanged: 0 });
+
+    await getTestDb().execute(sql`
+      INSERT INTO assistant_recipe_profiles (recipe_id, profile, text, source_hash, model, profiled_at)
+      VALUES (${made.id}, '{}'::jsonb, 'main · hearty · easy — A cosy winter supper.', 'h1', 'fake', now())
+    `);
+    expect(await sweepRecipeEmbeddings()).toEqual({ embedded: 1, unchanged: 0 });
+    expect((await nearestRecipeIds("cosy winter supper", 5))[0]).toBe(made.id);
+    expect(await sweepRecipeEmbeddings()).toEqual({ embedded: 0, unchanged: 0 });
   });
 
   it("drops a deleted recipe's vector", async (ctx) => {

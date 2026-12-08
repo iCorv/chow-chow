@@ -30,6 +30,8 @@ export interface RecipeHit {
   caloriesPerServing: number | null;
   tags: string[];
   categories: string[];
+  /** The AI-written profile line: course, heaviness, effort, occasions, … */
+  profile: string | null;
 }
 
 export interface RecipeSearchResult {
@@ -38,6 +40,8 @@ export interface RecipeSearchResult {
   unknownIngredients: string[];
   /** Recipes dropped by `maxCalories` because their calories are unknown. */
   droppedUnknownCalories: number;
+  /** Tags asked for that match no tag of the library, under any name; left out of the search. */
+  unknownTags: string[];
 }
 
 export interface RecipeDetail extends RecipeHit {

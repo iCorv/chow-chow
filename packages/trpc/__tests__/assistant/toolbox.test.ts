@@ -14,6 +14,8 @@ const db = vi.hoisted(() => ({
   findRecipeForViewer: vi.fn(),
   readRecipeNutrition: vi.fn(),
   nearestRecipeIds: vi.fn(),
+  resolveTags: vi.fn(),
+  profileLinesOf: vi.fn(),
 }));
 
 vi.mock("@norish/db/repositories/library", () => ({
@@ -23,6 +25,12 @@ vi.mock("@norish/db/repositories/library", () => ({
 }));
 vi.mock("@norish/shared-server/assistant/embeddings/search", () => ({
   nearestRecipeIds: db.nearestRecipeIds,
+}));
+vi.mock("@norish/shared-server/assistant/tags/concepts", () => ({
+  resolveTags: db.resolveTags,
+}));
+vi.mock("@norish/shared-server/assistant/profiles/store", () => ({
+  profileLinesOf: db.profileLinesOf,
 }));
 vi.mock("@norish/db/repositories/pantry", () => ({ listPantryIngredientsByHousehold: vi.fn() }));
 vi.mock("@norish/shared-server/assistant/memory", () => ({
@@ -55,6 +63,39 @@ describe("assistantToolbox.searchRecipes", () => {
   beforeEach(() => {
     Object.values(db).forEach((fn) => fn.mockReset());
     db.nearestRecipeIds.mockResolvedValue([]);
+    db.profileLinesOf.mockResolvedValue(new Map());
+  });
+
+  it("filters by a tag's synonyms and reports tags the library lacks", async () => {
+    db.resolveTags.mockResolvedValue({ groups: [["abendessen", "dinner"]], unknown: ["brunch"] });
+    db.listLibrary.mockResolvedValue({ items: [recipe("r-1", 300)], total: 1 });
+
+    const result = await assistantToolbox(member).searchRecipes({ tags: ["dinner", "brunch"] });
+
+    expect(db.resolveTags).toHaveBeenCalledWith(["dinner", "brunch"]);
+    expect(db.listLibrary).toHaveBeenCalledWith(
+      member,
+      expect.objectContaining({ tagGroups: [["abendessen", "dinner"]] })
+    );
+    expect(result.unknownTags).toEqual(["brunch"]);
+  });
+
+  it("gives compact cards, a profile standing in for the description", async () => {
+    db.listLibrary.mockResolvedValue({
+      items: [
+        { kind: "recipe", recipe: { ...recipe("p", 300).recipe, description: "Long text" } },
+        { kind: "recipe", recipe: { ...recipe("d", 300).recipe, description: "Long text" } },
+      ],
+      total: 2,
+    });
+    db.profileLinesOf.mockResolvedValue(new Map([["p", "main · light · easy — Fresh."]]));
+
+    const result = await assistantToolbox(member).searchRecipes({});
+
+    expect(result.recipes.map((r) => [r.id, r.profile, r.description])).toEqual([
+      ["p", "main · light · easy — Fresh.", null],
+      ["d", null, "Long text"],
+    ]);
   });
 
   it("merges word and meaning matches, the member's filters applying to both", async () => {
@@ -175,6 +216,7 @@ describe("assistantToolbox.searchRecipes", () => {
       recipes: [],
       unknownIngredients: ["Drachenfrucht"],
       droppedUnknownCalories: 0,
+      unknownTags: [],
     });
   });
 });

@@ -10,16 +10,13 @@ import { sql } from "drizzle-orm";
 
 import { db } from "@norish/db";
 
-import { aiLogger } from "../../logger";
 import { EMBEDDING_DIMENSIONS, embeddingSetup } from "./config";
 import { embeddingStoreReady, vectorLiteral } from "./store";
 import { embeddingHash, recipeEmbeddingText } from "./text";
 
 const BATCH = 96;
-/** Per sweep: about a thousand recipes a minute, so a 20,000 recipe library fills in ~20 min. */
+/** Per sweep (once a minute, see ../background): a 20,000 recipe library fills in ~20 min. */
 const MAX_PER_SWEEP = 960;
-const SWEEP_EVERY_MS = 60_000;
-const FIRST_SWEEP_AFTER_MS = 30_000;
 
 interface StaleRow extends Record<string, unknown> {
   id: string;
@@ -29,6 +26,8 @@ interface StaleRow extends Record<string, unknown> {
   ingredients: string[];
   refreshed_at: string;
   source_hash: string | null;
+  profile: string | null;
+  profile_hash: string | null;
 }
 
 export interface SweepResult {
@@ -52,11 +51,13 @@ export async function sweepRecipeEmbeddings(max = MAX_PER_SWEEP): Promise<SweepR
         coalesce((SELECT array_agg(i."name" ORDER BY i."order") FROM "recipe_ingredients" i
           WHERE i."recipe_id" = r."id"), '{}') AS "ingredients",
         d."refreshed_at"::text AS "refreshed_at",
-        e."source_hash"
+        e."source_hash", p."text" AS "profile", p."source_hash" AS "profile_hash"
       FROM "recipe_search_documents" d
       JOIN "recipes" r ON r."id" = d."recipe_id"
       LEFT JOIN "assistant_recipe_embeddings" e ON e."recipe_id" = d."recipe_id"
+      LEFT JOIN "assistant_recipe_profiles" p ON p."recipe_id" = d."recipe_id"
       WHERE e."recipe_id" IS NULL OR e."model" <> ${setup.modelId} OR d."refreshed_at" > e."embedded_at"
+        OR p."source_hash" IS DISTINCT FROM e."profile_hash"
       ORDER BY e."recipe_id" IS NOT NULL, d."refreshed_at"
       LIMIT ${Math.min(BATCH, max - result.embedded - result.unchanged)}
     `);
@@ -73,7 +74,8 @@ export async function sweepRecipeEmbeddings(max = MAX_PER_SWEEP): Promise<SweepR
 
     for (const { row } of alike) {
       await db.execute(sql`
-        UPDATE "assistant_recipe_embeddings" SET "embedded_at" = ${row.refreshed_at}::timestamptz
+        UPDATE "assistant_recipe_embeddings"
+        SET "embedded_at" = ${row.refreshed_at}::timestamptz, "profile_hash" = ${row.profile_hash}
         WHERE "recipe_id" = ${row.id}
       `);
     }
@@ -89,51 +91,25 @@ export async function sweepRecipeEmbeddings(max = MAX_PER_SWEEP): Promise<SweepR
       });
 
       await db.execute(sql`
-        INSERT INTO "assistant_recipe_embeddings" ("recipe_id", "model", "source_hash", "embedding", "embedded_at")
-        SELECT v."recipe_id", ${setup.modelId}, v."source_hash", v."embedding"::vector, v."embedded_at"
+        INSERT INTO "assistant_recipe_embeddings" ("recipe_id", "model", "source_hash", "embedding", "embedded_at", "profile_hash")
+        SELECT v."recipe_id", ${setup.modelId}, v."source_hash", v."embedding"::vector, v."embedded_at", v."profile_hash"
         FROM unnest(
           ${sql.param(changed.map((item) => item.row.id))}::uuid[],
           ${sql.param(changed.map((item) => item.hash))}::text[],
           ${sql.param(embeddings.map(vectorLiteral))}::text[],
-          ${sql.param(changed.map((item) => item.row.refreshed_at))}::timestamptz[]
-        ) AS v("recipe_id", "source_hash", "embedding", "embedded_at")
+          ${sql.param(changed.map((item) => item.row.refreshed_at))}::timestamptz[],
+          ${sql.param(changed.map((item) => item.row.profile_hash))}::text[]
+        ) AS v("recipe_id", "source_hash", "embedding", "embedded_at", "profile_hash")
         ON CONFLICT ("recipe_id") DO UPDATE SET
           "model" = EXCLUDED."model",
           "source_hash" = EXCLUDED."source_hash",
           "embedding" = EXCLUDED."embedding",
-          "embedded_at" = EXCLUDED."embedded_at"
+          "embedded_at" = EXCLUDED."embedded_at",
+          "profile_hash" = EXCLUDED."profile_hash"
       `);
       result.embedded += changed.length;
     }
   }
 
   return result;
-}
-
-let timer: NodeJS.Timeout | null = null;
-
-/** Sweep once a minute in the background; a sweep still running skips the next tick. */
-export function startEmbeddingSweeper(): void {
-  if (timer) return;
-  let running = false;
-
-  const tick = async () => {
-    if (running) return;
-    running = true;
-    try {
-      const { embedded, unchanged } = await sweepRecipeEmbeddings();
-
-      if (embedded || unchanged) {
-        aiLogger.info({ embedded, unchanged }, "Assistant recipe embeddings updated");
-      }
-    } catch (err) {
-      aiLogger.warn({ err }, "Assistant embedding sweep failed; the next one retries");
-    } finally {
-      running = false;
-    }
-  };
-
-  setTimeout(() => void tick(), FIRST_SWEEP_AFTER_MS).unref();
-  timer = setInterval(() => void tick(), SWEEP_EVERY_MS);
-  timer.unref();
 }
