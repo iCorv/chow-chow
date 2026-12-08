@@ -80,7 +80,7 @@ describe("assistantToolbox.searchRecipes", () => {
       member,
       expect.objectContaining({ recipeIds: ["c", "b", "hidden"], maxCookingTime: 40 })
     );
-    expect(result.recipes.map((r) => r.id)).toEqual(["b", "a", "c"]);
+    expect(result.recipes.map((r) => r.id)).toEqual(["b", "c", "a"]);
   });
 
   it("asks only by meaning when the question names no food", async () => {

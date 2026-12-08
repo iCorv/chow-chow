@@ -38,6 +38,8 @@ const DESCRIPTION_LENGTH = 160;
 const POOL = 40;
 /** Nearest vectors asked for before the member's filters and permissions narrow them. */
 const NEAREST = 200;
+/** A word match's vote against a meaning match's 1 (measured on the library, 2026-12-08). */
+const WORD_WEIGHT = 0.5;
 
 interface Member {
   userId: string;
@@ -123,9 +125,11 @@ export function assistantToolbox(member: Member): AssistantToolbox {
         .sort((a, b) => nearRank.get(a.id)! - nearRank.get(b.id)!)
         .slice(0, pool);
       const byId = new Map([...wordRecipes, ...meaningRecipes].map((r) => [r.id, r]));
+      // Meaning leads; a word match mostly lifts what both agree on. Natural questions
+      // match words loosely ("noodles" in a lasagne's ingredients), meaning seldom does.
       const recipes = fuseRankings(
-        wordRecipes.map((r) => r.id),
-        meaningRecipes.map((r) => r.id)
+        { ids: meaningRecipes.map((r) => r.id) },
+        { ids: wordRecipes.map((r) => r.id), weight: WORD_WEIGHT }
       ).map((id) => byId.get(id)!);
 
       if (!input.maxCalories) {

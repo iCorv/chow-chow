@@ -26,11 +26,23 @@ describe("searchWords", () => {
 
 describe("fuseRankings", () => {
   it("puts what both lists rank well above what one list tops", () => {
-    expect(fuseRankings(["a", "b", "c"], ["b", "d", "a"])).toEqual(["b", "a", "d", "c"]);
+    expect(fuseRankings({ ids: ["a", "b", "c"] }, { ids: ["b", "d", "a"] })).toEqual([
+      "b",
+      "a",
+      "d",
+      "c",
+    ]);
   });
 
   it("keeps a single list's order", () => {
-    expect(fuseRankings(["x", "y", "z"], [])).toEqual(["x", "y", "z"]);
+    expect(fuseRankings({ ids: ["x", "y", "z"] }, { ids: [] })).toEqual(["x", "y", "z"]);
+  });
+
+  it("lets a lighter list lift shared ids without outvoting the other's top", () => {
+    const words = { ids: ["w", "both"], weight: 0.5 };
+    const meaning = { ids: ["m1", "m2", "both"] };
+
+    expect(fuseRankings(meaning, words)).toEqual(["both", "m1", "m2", "w"]);
   });
 });
 

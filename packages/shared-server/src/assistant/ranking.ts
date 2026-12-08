@@ -35,16 +35,22 @@ export function searchWords(text: string): string {
 /** Reciprocal rank fusion's damping constant: the usual 60. */
 const RRF_K = 60;
 
+export interface Ranking {
+  ids: readonly string[];
+  /** How much this list counts; 1 is a full vote. */
+  weight?: number;
+}
+
 /**
- * Merge ranked id lists into one: each list adds 1/(60 + rank) to an id's score, so an
- * id high on both lists beats one that tops only one. Ties keep the first list's order.
+ * Merge ranked id lists into one: each list adds weight/(60 + rank) to an id's score, so
+ * an id high on several lists beats one that tops only one. Ties keep the first list's order.
  */
-export function fuseRankings(...lists: readonly (readonly string[])[]): string[] {
+export function fuseRankings(...rankings: readonly Ranking[]): string[] {
   const scores = new Map<string, number>();
 
-  for (const list of lists) {
-    list.forEach((id, index) => {
-      scores.set(id, (scores.get(id) ?? 0) + 1 / (RRF_K + index + 1));
+  for (const { ids, weight = 1 } of rankings) {
+    ids.forEach((id, index) => {
+      scores.set(id, (scores.get(id) ?? 0) + weight / (RRF_K + index + 1));
     });
   }
 
