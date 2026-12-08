@@ -67,14 +67,21 @@ export async function sweepTagConcepts(): Promise<number> {
     output: Output.object({ schema: answerSchema }),
     abortSignal: AbortSignal.timeout(Math.max(writer.config.timeoutMs ?? 0, 120_000)),
   });
-  const byFold = new Map(fresh.map((f) => [f.fold, f]));
+  // Answers name tags as shown, so match by the name's fold: a tag whose stored fold is not
+  // its name's (a duplicate name kept apart) still gets its concept.
+  const foldsByName = new Map<string, string[]>();
+
+  for (const f of fresh) {
+    const key = entryFold(f.name);
+
+    foldsByName.set(key, [...(foldsByName.get(key) ?? []), f.fold]);
+  }
   const given = new Map<string, string>();
 
   for (const { tag, concept } of result.output.concepts) {
-    const fold = entryFold(tag);
     const tidy = tidyConcept(concept);
 
-    if (byFold.has(fold) && tidy) given.set(fold, tidy);
+    for (const fold of foldsByName.get(entryFold(tag)) ?? []) if (tidy) given.set(fold, tidy);
   }
   // A tag the model skipped keeps its own name, so it is never asked about again.
   for (const f of fresh) if (!given.has(f.fold)) given.set(f.fold, tidyConcept(f.name));

@@ -144,10 +144,18 @@ describe("recipe profiles", () => {
       await db.insert(recipeTags).values({ recipeId: made.id, tagId: tag!.id });
     }
 
-    expect(await sweepTagConcepts()).toBe(3);
+    // A duplicate name kept apart under a fold of its own still gets its concept.
+    const [kept] = await db
+      .insert(tags)
+      .values({ householdId: testHouseholdOf(ownerId), name: "Dinner", nameFold: "kept-apart-1" })
+      .returning();
+
+    await db.insert(recipeTags).values({ recipeId: made.id, tagId: kept!.id });
+
+    expect(await sweepTagConcepts()).toBe(4);
     expect(await sweepTagConcepts()).toBe(0);
 
-    const dinner = [entryFold("Abendessen"), entryFold("Dinner")].sort();
+    const dinner = [entryFold("Abendessen"), entryFold("Dinner"), "kept-apart-1"].sort();
     const resolved = await resolveTags(["abendessen", "Vegetarian", "brunch"]);
 
     expect(resolved.groups.map((group) => [...group].sort())).toEqual([
