@@ -219,20 +219,27 @@ export async function dropTestDatabase(testDbName: string) {
  * Run database migrations on a test database
  */
 export async function runMigrations(testDbUrl: string) {
-  const migrationsDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../src/migrations");
+  const here = dirname(fileURLToPath(import.meta.url));
+  // Fork: the search documents keep their own journal and run after the upstream schema.
+  const migrationDirs = [
+    resolve(here, "../../src/migrations"),
+    resolve(here, "../../src/search-documents/migrations"),
+  ];
   const client = new Client({ connectionString: testDbUrl });
 
   try {
     await client.connect();
 
-    const files = (await readdir(migrationsDir))
-      .filter((name) => name.endsWith(".sql"))
-      .sort((a, b) => a.localeCompare(b));
+    for (const migrationsDir of migrationDirs) {
+      const files = (await readdir(migrationsDir))
+        .filter((name) => name.endsWith(".sql"))
+        .sort((a, b) => a.localeCompare(b));
 
-    for (const file of files) {
-      const sql = await readFile(resolve(migrationsDir, file), "utf8");
+      for (const file of files) {
+        const sql = await readFile(resolve(migrationsDir, file), "utf8");
 
-      await client.query(sql);
+        await client.query(sql);
+      }
     }
 
     dbLogger.info("Database migrations applied");
