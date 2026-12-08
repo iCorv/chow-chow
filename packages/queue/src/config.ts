@@ -208,3 +208,37 @@ export const QUEUE_SETTINGS: Record<QueueName, QueueSettings> = {
     hangingThresholdMs: 60 * 60_000,
   },
 };
+
+const MAX_CONCURRENCY = 50;
+
+/**
+ * Fork: `QUEUE_CONCURRENCY` changes how many jobs a queue's worker runs at once, for a
+ * bulk run on a machine with room to spare: "recipe-import=6,*=4". `*` applies to every
+ * queue that runs more than one job at once by default; the one-at-a-time queues (paced
+ * against somebody else's site, or billed per call) keep 1 unless named. Unset, every
+ * queue runs as configured above. Entries that do not parse are ignored.
+ */
+export function parseQueueConcurrency(value: string | undefined): Map<string, number> {
+  const overrides = new Map<string, number>();
+
+  for (const entry of value?.split(",") ?? []) {
+    const [name, count] = entry.split("=").map((part) => part.trim());
+    const n = Number(count);
+
+    if (name && Number.isInteger(n) && n >= 1 && n <= MAX_CONCURRENCY) overrides.set(name, n);
+  }
+
+  return overrides;
+}
+
+export function queueConcurrency(
+  queueName: QueueName,
+  value: string | undefined = process.env.QUEUE_CONCURRENCY
+): number {
+  const overrides = parseQueueConcurrency(value);
+  const configured = QUEUE_SETTINGS[queueName].concurrency;
+
+  return (
+    overrides.get(queueName) ?? (configured > 1 ? overrides.get("*") : undefined) ?? configured
+  );
+}
