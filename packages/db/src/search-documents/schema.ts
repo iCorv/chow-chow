@@ -1,4 +1,4 @@
-import { customType, pgTable, uuid } from "drizzle-orm/pg-core";
+import { customType, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { recipes } from "../schema";
 
@@ -18,4 +18,6 @@ export const recipeSearchDocuments = pgTable("recipe_search_documents", {
   ingredients: tsvector("ingredients").notNull(),
   description: tsvector("description").notNull(),
   steps: tsvector("steps").notNull(),
+  /** When the document last changed; work derived from the same text compares against it. */
+  refreshedAt: timestamp("refreshed_at", { withTimezone: true }).notNull().defaultNow(),
 });

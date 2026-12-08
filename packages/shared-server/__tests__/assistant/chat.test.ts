@@ -54,10 +54,43 @@ function toolbox(): AssistantToolbox {
       droppedUnknownCalories: 0,
     })),
     getRecipe: vi.fn(async () => null),
-    listPantry: vi.fn(async () => ["Ei"]),
+    listPantry: vi.fn(async () => [{ id: "p-egg", name: "Ei" }]),
     listVocabulary: vi.fn(async () => ({ tags: [], categories: [] })),
     remember: vi.fn(async (text: string) => ({ id: "m-1", text })),
     forget: vi.fn(async () => true),
+    listMealPlan: vi.fn(async () => []),
+    planMeal: vi.fn(async (entry) =>
+      entry.recipeId === "gone"
+        ? { ok: false as const, error: "Not found" }
+        : {
+            ok: true as const,
+            entry: {
+              id: "e-1",
+              date: entry.date,
+              slot: entry.slot,
+              recipeId: entry.recipeId ?? null,
+              title: entry.note ?? "Spargelsalat",
+              isNote: !entry.recipeId,
+            },
+          }
+    ),
+    movePlannedMeal: vi.fn(async () => ({ ok: false as const, error: "Not found" })),
+    addToPantry: vi.fn(async (names: readonly string[]) => ({ added: [...names], failed: [] })),
+    listShoppingList: vi.fn(async () => []),
+    addToShoppingList: vi.fn(async () => ({ ok: true as const, added: ["1 l Milch"] })),
+    addRecipeToShoppingList: vi.fn(async () => ({
+      ok: true as const,
+      recipe: "Spargelsalat",
+      added: ["500 gram Spargel"],
+      inPantry: ["Ei"],
+    })),
+    editShoppingLine: vi.fn(async () => ({ ok: true as const, line: "2 l Milch" })),
+    setShoppingLinesDone: vi.fn(async () => ({ ok: true as const, lines: ["Brot"] })),
+    proposeRemovals: vi.fn(async (area, ids: readonly string[]) =>
+      ids
+        .filter((id) => id !== "foreign")
+        .map((id) => ({ area, id, version: 1, label: `label of ${id}` }))
+    ),
   };
 }
 
@@ -103,7 +136,49 @@ describe("runAssistantTurn", () => {
       reply: "Hier ist ein Vorschlag.",
       picks: [{ recipeId: "r-salad", reason: "Frühling, 320 kcal" }],
       memoryChanged: false,
+      changes: [],
+      removals: [],
     });
+  });
+
+  it("lists what it changed, and only proposes removals", async () => {
+    const box = toolbox();
+
+    mocked.generateText.mockImplementation(async ({ tools }: { tools: Tools }) => {
+      await run(tools, "planMeals", {
+        meals: [
+          { date: "2027-03-01", slot: "Dinner", recipeId: "r-salad" },
+          { date: "2027-03-02", slot: "Dinner", recipeId: "gone" },
+          { date: "2027-03-03", slot: "Dinner", note: "Essen gehen" },
+        ],
+      });
+      await run(tools, "addRecipeToShoppingList", { recipeId: "r-salad", servings: 4 });
+      await run(tools, "addToPantry", { names: ["Reis"] });
+      await run(tools, "proposeRemoval", { area: "shopping", ids: ["g-1", "foreign"] });
+      await run(tools, "proposeRemoval", { area: "shopping", ids: ["g-1"] });
+
+      return { text: "Erledigt.", steps: [], usage: {} };
+    });
+
+    const result = await runAssistantTurn({
+      history: [],
+      message: "Plane die Woche",
+      images: [],
+      memories: [],
+      toolbox: box,
+    });
+
+    expect(result.changes).toEqual([
+      { area: "plan", action: "planned", text: "2027-03-01 · Dinner · Spargelsalat" },
+      { area: "plan", action: "planned", text: "2027-03-03 · Dinner · Essen gehen" },
+      { area: "shopping", action: "added", text: "500 gram Spargel" },
+      { area: "pantry", action: "added", text: "Reis" },
+    ]);
+    // Proposed once, and the id another household holds is not proposed at all.
+    expect(result.removals).toEqual([
+      { area: "shopping", id: "g-1", version: 1, label: "label of g-1" },
+    ]);
+    expect(box.addRecipeToShoppingList).toHaveBeenCalledWith({ recipeId: "r-salad", servings: 4 });
   });
 
   it("sends photos to the vision model with the message", async () => {
@@ -152,7 +227,7 @@ describe("runAssistantTurn", () => {
     const instructions = mocked.generateText.mock.calls[0]![0].instructions as string;
 
     expect(instructions).toContain("[m-0] Zwei Erwachsene, ein Kind.");
-    expect(instructions).toContain("Today is 2027-05-01");
+    expect(instructions).toContain("Today is Saturday, 2027-05-01");
     expect(box.remember).toHaveBeenCalledWith("Wir essen keinen Koriander.");
     expect(result.memoryChanged).toBe(true);
   });

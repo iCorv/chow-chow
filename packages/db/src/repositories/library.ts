@@ -94,6 +94,15 @@ export type LibraryListParams = {
   sortBeatsRank?: boolean;
   /** Say, for each recipe of a search, which field matched. */
   withMatch?: boolean;
+  /** Fork: only these recipes (the Assistant's nearest neighbours), every other filter still applies. */
+  recipeIds?: string[];
+  /**
+   * Fork: tag groups, each a set of tag names any one of which will do (a tag and its
+   * synonyms). They join `tags` and the ingredients in the All/Any group.
+   */
+  tagGroups?: string[][];
+  /** Fork: further conditions on `recipes`, such as the Assistant's profile filters. */
+  where?: SQL[];
 };
 
 /** One row of the Library, discriminated by what kind of thing it is. */
@@ -145,9 +154,12 @@ function hasRecipeOnlyFilter(params: LibraryListParams): boolean {
     params.maxCookingTime !== undefined ||
     (params.categories?.length ?? 0) > 0 ||
     (params.tags?.length ?? 0) > 0 ||
+    (params.tagGroups?.length ?? 0) > 0 ||
+    (params.where?.length ?? 0) > 0 ||
     (params.ingredientIds?.length ?? 0) > 0 ||
     params.favoritesOnly === true ||
-    params.pantryOnly === true
+    params.pantryOnly === true ||
+    params.recipeIds !== undefined
   );
 }
 
@@ -220,6 +232,10 @@ export async function listLibrary(
 
     if (policyCondition) conditions.push(policyCondition as SQL);
     if (from?.length) conditions.push(inArray(recipes.householdId, from));
+    if (params.where?.length) conditions.push(...params.where);
+    if (params.recipeIds) {
+      conditions.push(params.recipeIds.length ? inArray(recipes.id, params.recipeIds) : sql`false`);
+    }
     // Favourites and ratings are the reader's own: never of a recipe only shared with them.
     if (favoritesOnly || minRating !== undefined) {
       const usable = await buildPolicyCondition(ctx, recipes.householdId, "use");
@@ -268,6 +284,10 @@ export async function listLibrary(
       tagAndIngredientClauses.push(
         recipeCarriesFoldsSql("tag", tags, filterMode === "AND" ? folds.size : 1)
       );
+    }
+
+    for (const group of params.tagGroups ?? []) {
+      tagAndIngredientClauses.push(recipeCarriesFoldsSql("tag", group, 1));
     }
 
     for (const id of new Set(ingredientIds)) {

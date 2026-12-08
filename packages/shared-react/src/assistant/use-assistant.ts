@@ -12,6 +12,26 @@ export interface AssistantRecipe {
   reason: string;
 }
 
+export interface AssistantChange {
+  area: "plan" | "pantry" | "shopping";
+  action: "planned" | "moved" | "added" | "edited" | "checked" | "unchecked";
+  text: string;
+}
+
+export interface AssistantRemoval {
+  area: "plan" | "pantry" | "shopping";
+  id: string;
+  version: number | null;
+  label: string;
+}
+
+/** Where a proposed removal stands: waiting for the member, being removed, or settled. */
+export type RemovalState =
+  | { status: "proposed" }
+  | { status: "removing" }
+  | { status: "removed"; removed: number; skipped: number }
+  | { status: "dismissed" };
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -19,6 +39,11 @@ export interface ChatMessage {
   /** Object URLs of the photos sent with a user message; this tab only. */
   photos?: string[];
   recipes?: AssistantRecipe[];
+  /** What the assistant changed in this turn. */
+  changes?: AssistantChange[];
+  /** Removals it proposed, and what the member made of them. */
+  removals?: AssistantRemoval[];
+  removalState?: RemovalState;
   failed?: boolean;
 }
 
@@ -32,12 +57,39 @@ const HISTORY_SENT = 20;
  */
 let kept: ChatMessage[] = [];
 
-/** A message as the model reads it again: the cards it showed become names and ids. */
-function historyText(message: ChatMessage): string {
-  if (!message.recipes?.length) return message.text;
-  const shown = message.recipes.map((r) => `${r.recipe.name} (id ${r.recipe.id})`).join("; ");
+const REMOVAL_NOTE: Record<RemovalState["status"], string> = {
+  proposed: "proposed, not confirmed yet",
+  removing: "being removed",
+  removed: "removed after the member confirmed",
+  dismissed: "the member chose to keep them",
+};
 
-  return `${message.text}\n\n[Shown recipes: ${shown}]`;
+/**
+ * A message as the model reads it again: the cards it showed become names and ids, and what
+ * it changed or proposed to remove is noted, so it knows what it did.
+ */
+function historyText(message: ChatMessage): string {
+  const notes: string[] = [];
+
+  if (message.recipes?.length) {
+    notes.push(
+      `[Shown recipes: ${message.recipes.map((r) => `${r.recipe.name} (id ${r.recipe.id})`).join("; ")}]`
+    );
+  }
+  if (message.changes?.length) {
+    notes.push(
+      `[Done: ${message.changes.map((c) => `${c.area} ${c.action}: ${c.text}`).join("; ")}]`
+    );
+  }
+  if (message.removals?.length) {
+    const state = REMOVAL_NOTE[message.removalState?.status ?? "proposed"];
+
+    notes.push(
+      `[Removal ${state}: ${message.removals.map((r) => `${r.area}: ${r.label}`).join("; ")}]`
+    );
+  }
+
+  return notes.length ? `${message.text}\n\n${notes.join("\n")}` : message.text;
 }
 
 /** The Assistant chat: only the household memory is stored on the server. */
@@ -46,6 +98,20 @@ export function useAssistantChat() {
   const queryClient = useQueryClient();
   const [messages, setMessages] = useState<ChatMessage[]>(() => kept);
   const chat = useMutation(trpc.assistant.chat.mutationOptions());
+  const removeMutation = useMutation(trpc.assistant.applyRemovals.mutationOptions());
+
+  /** The plan, the Pantry and the list as the server has them now; the realtime echo is faster
+   * when it arrives, this is the fallback. */
+  const refreshChanged = (areas: ReadonlySet<AssistantChange["area"]>) =>
+    Promise.all([
+      areas.has("plan") && queryClient.invalidateQueries({ queryKey: trpc.calendar.pathKey() }),
+      areas.has("pantry") && queryClient.invalidateQueries({ queryKey: trpc.pantry.pathKey() }),
+      areas.has("shopping") &&
+        queryClient.invalidateQueries({ queryKey: trpc.groceries.pathKey() }),
+    ]);
+
+  const setRemovalState = (messageId: string, removalState: RemovalState) =>
+    setMessages((current) => current.map((m) => (m.id === messageId ? { ...m, removalState } : m)));
 
   useEffect(() => {
     kept = messages;
@@ -76,8 +142,19 @@ export function useAssistantChat() {
 
       setMessages((current) => [
         ...current,
-        { id: createClientId(), role: "assistant", text: answer.reply, recipes: answer.recipes },
+        {
+          id: createClientId(),
+          role: "assistant",
+          text: answer.reply,
+          recipes: answer.recipes,
+          changes: answer.changes,
+          removals: answer.removals,
+          removalState: answer.removals.length ? { status: "proposed" } : undefined,
+        },
       ]);
+      if (answer.changes.length) {
+        await refreshChanged(new Set(answer.changes.map((c) => c.area)));
+      }
       if (answer.memoryChanged) {
         await queryClient.invalidateQueries({ queryKey: trpc.assistant.memories.queryKey() });
       }
@@ -93,7 +170,28 @@ export function useAssistantChat() {
     setMessages([]);
   };
 
-  return { messages, send, clear, isThinking: chat.isPending };
+  /** The member confirmed the removals under an answer. */
+  const confirmRemovals = async (messageId: string) => {
+    const message = messages.find((m) => m.id === messageId);
+
+    if (!message?.removals?.length || message.removalState?.status !== "proposed") return;
+    setRemovalState(messageId, { status: "removing" });
+    try {
+      const result = await removeMutation.mutateAsync({
+        removals: message.removals.map(({ area, id, version }) => ({ area, id, version })),
+      });
+
+      setRemovalState(messageId, { status: "removed", ...result });
+      await refreshChanged(new Set(message.removals.map((r) => r.area)));
+    } catch {
+      setRemovalState(messageId, { status: "proposed" });
+      throw new Error("Removal failed");
+    }
+  };
+
+  const keepAll = (messageId: string) => setRemovalState(messageId, { status: "dismissed" });
+
+  return { messages, send, clear, confirmRemovals, keepAll, isThinking: chat.isPending };
 }
 
 export function useAssistantMemory(enabled: boolean) {

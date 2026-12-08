@@ -93,7 +93,8 @@ async function getPostgresConnection(): Promise<{
 // so a stopped container answers all but one with 304; a retry then reuses it.
 async function startReusedContainer(attempt = 1): Promise<StartedPostgreSqlContainer> {
   try {
-    return await new PostgreSqlContainer("postgres:15-alpine")
+    // Fork: TEST_POSTGRES_IMAGE=pgvector/pgvector:pg18 runs the Assistant's vector tests too.
+    return await new PostgreSqlContainer(process.env.TEST_POSTGRES_IMAGE ?? "postgres:15-alpine")
       .withExposedPorts(5432)
       .withUsername("test")
       .withPassword("test")
