@@ -348,61 +348,69 @@ function RecipeCardComponent({
   );
 
   const metadataChips = (
+    // Facts on one line, tags on the next that never wraps: the list card has a fixed
+    // height, and a third wrapped line of chips pushed the title out of it.
     <div
-      className="flex min-w-0 flex-wrap items-center gap-1.5 overflow-hidden"
+      className="flex min-w-0 flex-col items-start gap-1.5 overflow-hidden"
       title={tagNames.length > 0 ? tagNames.join(", ") : undefined}
     >
       <span className="flex items-center gap-1.5 empty:hidden">{facts}</span>
 
-      {visibleTagNames.map((tag) => {
-        const isAllergen = isAllergenTag(tag, allergySet);
+      <span className="flex max-w-full min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden empty:hidden">
+        {visibleTagNames.map((tag) => {
+          const isAllergen = isAllergenTag(tag, allergySet);
 
-        return (
-          <Chip
-            key={tag.toLowerCase()}
-            className={`max-w-[8rem] min-w-0 rounded-full px-2 text-[11px] ${isAllergen ? "" : "dark:bg-surface-tertiary"}`}
-            color={isAllergen ? "warning" : undefined}
-            size="sm"
-            variant={isAllergen ? "primary" : "tertiary"}
-          >
-            <Chip.Label className="truncate">{tag}</Chip.Label>
-          </Chip>
-        );
-      })}
-
-      {hiddenTagCount > 0 && (
-        <Tooltip delay={0}>
-          <Tooltip.Trigger aria-label={tagNames.join(", ")} onClick={stopParentActivation}>
+          return (
             <Chip
-              className={`shrink-0 rounded-full px-2 text-[11px] ${hiddenAllergenCount > 0 ? "" : "dark:bg-surface-tertiary"}`}
-              color={hiddenAllergenCount > 0 ? "warning" : undefined}
+              key={tag.toLowerCase()}
+              className={`max-w-[8rem] min-w-0 shrink rounded-full px-2 text-[11px] ${isAllergen ? "" : "dark:bg-surface-tertiary"}`}
+              color={isAllergen ? "warning" : undefined}
               size="sm"
-              variant={hiddenAllergenCount > 0 ? "primary" : "tertiary"}
+              variant={isAllergen ? "primary" : "tertiary"}
             >
-              <Chip.Label>+{hiddenTagCount}</Chip.Label>
+              <Chip.Label className="truncate">{tag}</Chip.Label>
             </Chip>
-          </Tooltip.Trigger>
-          <Tooltip.Content className="max-w-64">
-            <div className="flex flex-wrap gap-1.5 p-1">
-              {tagNames.map((tag) => {
-                const isAllergen = isAllergenTag(tag, allergySet);
+          );
+        })}
 
-                return (
-                  <Chip
-                    key={tag.toLowerCase()}
-                    className="max-w-48 rounded-full px-2"
-                    color={isAllergen ? "warning" : undefined}
-                    size="sm"
-                    variant={isAllergen ? "primary" : "tertiary"}
-                  >
-                    <Chip.Label className="truncate">{tag}</Chip.Label>
-                  </Chip>
-                );
-              })}
-            </div>
-          </Tooltip.Content>
-        </Tooltip>
-      )}
+        {hiddenTagCount > 0 && (
+          <Tooltip delay={0}>
+            <Tooltip.Trigger
+              aria-label={tagNames.join(", ")}
+              className="shrink-0"
+              onClick={stopParentActivation}
+            >
+              <Chip
+                className={`shrink-0 rounded-full px-2 text-[11px] ${hiddenAllergenCount > 0 ? "" : "dark:bg-surface-tertiary"}`}
+                color={hiddenAllergenCount > 0 ? "warning" : undefined}
+                size="sm"
+                variant={hiddenAllergenCount > 0 ? "primary" : "tertiary"}
+              >
+                <Chip.Label>+{hiddenTagCount}</Chip.Label>
+              </Chip>
+            </Tooltip.Trigger>
+            <Tooltip.Content className="max-w-64">
+              <div className="flex flex-wrap gap-1.5 p-1">
+                {tagNames.map((tag) => {
+                  const isAllergen = isAllergenTag(tag, allergySet);
+
+                  return (
+                    <Chip
+                      key={tag.toLowerCase()}
+                      className="max-w-48 rounded-full px-2"
+                      color={isAllergen ? "warning" : undefined}
+                      size="sm"
+                      variant={isAllergen ? "primary" : "tertiary"}
+                    >
+                      <Chip.Label className="truncate">{tag}</Chip.Label>
+                    </Chip>
+                  );
+                })}
+              </div>
+            </Tooltip.Content>
+          </Tooltip>
+        )}
+      </span>
     </div>
   );
 
