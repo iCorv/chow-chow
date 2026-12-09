@@ -1,1 +1,7 @@
-Convert measurements from {{sourceSystem}} to {{targetSystem}}. Use standard units ({{units}}).
+Convert this recipe's measurements from {{sourceSystem}} to {{targetSystem}}, the way a cook in a {{targetSystem}} country writes them. Use standard units ({{units}}).
+
+Keep every ingredient line and every step, in the same order and with the same "order" numbers; headings (lines starting with "#") stay as they are. Never rename, add, drop or merge ingredients, and never translate or rewrite text beyond its measurements. An amount that is null stays null.
+
+{{rules}}
+
+Round to amounts a cook would measure: no false precision.
