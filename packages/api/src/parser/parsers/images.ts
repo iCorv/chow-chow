@@ -6,6 +6,7 @@
 
 import * as cheerio from "cheerio";
 
+import { isPlaceholderImageUrl } from "@norish/shared-server/media/placeholder-images";
 import { downloadAllImagesFromJsonLd } from "@norish/shared-server/media/storage";
 import { MAX_RECIPE_IMAGES } from "@norish/shared/contracts/zod";
 
@@ -60,7 +61,10 @@ function normalizeImageUrl(rawUrl: string, pageUrl?: string): string | null {
   if (trimmed.endsWith(".svg")) return null;
 
   try {
-    return pageUrl ? new URL(trimmed, pageUrl).toString() : trimmed;
+    const url = pageUrl ? new URL(trimmed, pageUrl).toString() : trimmed;
+
+    // The site's stand-in for a missing dish photo, like its og:image default.
+    return isPlaceholderImageUrl(url) ? null : url;
   } catch {
     return null;
   }

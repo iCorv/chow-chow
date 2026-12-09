@@ -4,6 +4,7 @@ import type { RealtimeEventEnvelope } from "@norish/shared/contracts/realtime/en
 import { ENVELOPE_VERSION } from "@norish/shared/contracts/realtime/envelope";
 
 const enrichRecipe = vi.fn();
+const requestPictureIfMissing = vi.fn();
 
 /** A hub that dispatches by exact channel, like the real one. */
 const hub = vi.hoisted(() => {
@@ -32,6 +33,7 @@ const hub = vi.hoisted(() => {
 });
 
 vi.mock("@norish/queue/enrichment/coordinator", () => ({ enrichRecipe }));
+vi.mock("@norish/api/recipes/pictures", () => ({ requestPictureIfMissing }));
 vi.mock("@norish/shared-server/assistant/measurements/sweeper", () => ({
   convertBeforeEnrichment: vi.fn(async () => undefined),
 }));
@@ -80,6 +82,8 @@ beforeEach(() => {
   hub.handlers.clear();
   hub.state.started = true;
   enrichRecipe.mockResolvedValue([]);
+  requestPictureIfMissing.mockReset();
+  requestPictureIfMissing.mockResolvedValue(false);
 });
 
 afterEach(async () => {
@@ -126,6 +130,16 @@ describe("recipe became usable", () => {
     await settle();
 
     expect(enrichRecipe).toHaveBeenCalledWith(payload, { origin: "automatic" });
+  });
+
+  it("asks for a picture after enrolling, for a linked recipe that has none", async () => {
+    deliver();
+    await settle();
+
+    expect(requestPictureIfMissing).toHaveBeenCalledWith(payload);
+    expect(enrichRecipe.mock.invocationCallOrder[0]).toBeLessThan(
+      requestPictureIfMissing.mock.invocationCallOrder[0]!
+    );
   });
 
   it("enrolls again on duplicate delivery, which job identity makes harmless", async () => {

@@ -1,5 +1,6 @@
 import { initCaldavSync } from "@norish/api/caldav/event-listener";
 import { initRecipeEnrichmentListener } from "@norish/api/recipes/enrichment-listener";
+import { replaceStoredPlaceholders } from "@norish/api/recipes/pictures";
 import { applyNutritionSourcesOnBoot } from "@norish/api/startup/apply-nutrition-sources";
 import { cleanUpCatalogueOnBoot } from "@norish/api/startup/clean-up-catalogue";
 import { correctSeedOnBoot } from "@norish/api/startup/correct-seed";
@@ -115,6 +116,11 @@ async function main() {
   await startWorkers();
   // Fork: the Assistant's tag concepts, recipe profiles and vectors, kept current.
   startAssistantBackground();
+  // Placeholders imported before the import skipped them become picture requests; with the
+  // workers up, so the requests are queued. Never holds up or stops the start.
+  void replaceStoredPlaceholders().catch((err: unknown) =>
+    log.warn({ err }, "Could not replace stored placeholder images")
+  );
   log.info("-".repeat(50));
 
   const { server, hostname, port } = await createServer();

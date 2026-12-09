@@ -16,6 +16,8 @@ import { getRealtimeHub } from "@norish/shared-server/realtime/hub";
 import { recipeEnrichment } from "@norish/shared-server/realtime/recipe-enrichment";
 import { RecipeBecameUsablePayloadSchema } from "@norish/shared/contracts/realtime/recipe-enrichment";
 
+import { requestPictureIfMissing } from "./pictures";
+
 const log = createLogger("recipe-enrichment-listener");
 
 export const RECIPE_BECAME_USABLE_CHANNEL = recipeEnrichment.channel(
@@ -86,6 +88,13 @@ async function handleRecipeBecameUsable(envelope: RealtimeEventEnvelope): Promis
       { recipeId: payload.recipeId, results },
       "Automatic Recipe Enrichment enrollment complete"
     );
+
+    // A linked recipe whose source had no photo of the dish gets a generated one.
+    await requestPictureIfMissing({
+      recipeId: payload.recipeId,
+      userId: payload.userId,
+      householdId: payload.householdId,
+    });
   } catch (err) {
     // Automatic enrollment is quiet: creation already succeeded and the user is
     // not waiting on this. Several instances may observe the same event, so

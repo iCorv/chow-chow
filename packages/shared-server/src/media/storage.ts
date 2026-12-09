@@ -12,6 +12,10 @@ import {
 } from "@norish/shared-server/config/server-config-loader";
 import { childEnv } from "@norish/shared-server/lib/child-env";
 import { serverLogger as log } from "@norish/shared-server/logger";
+import {
+  isPlaceholderImageUrl,
+  PLACEHOLDER_IMAGE_FILES,
+} from "@norish/shared-server/media/placeholder-images";
 import { guardedFetch } from "@norish/shared-server/private-addresses";
 
 // TODO: This file needs a lot of cleaning up
@@ -306,7 +310,8 @@ export function normalizeJsonLdImages(imageField: any): ImageCandidate[] {
     .forEach((i) => {
       const cand = toCandidate(i);
 
-      if (cand) result.push(cand);
+      // A site's stand-in for a missing dish photo is no picture of this recipe.
+      if (cand && !isPlaceholderImageUrl(cand.url)) result.push(cand);
     });
 
   // Deduplicate by URL
@@ -499,6 +504,12 @@ export async function downloadImage(url: string, recipeId: string): Promise<stri
   }
 
   const id = uuidFromBytes(bytes);
+
+  // A known placeholder served from an address the URL check does not know.
+  if (PLACEHOLDER_IMAGE_FILES.has(id)) {
+    throw new Error("The image is a site's placeholder, not a photo of the dish");
+  }
+
   const fileName = `${id}.jpg`;
   const filePath = path.join(recipeDir, fileName);
 
