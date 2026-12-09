@@ -101,7 +101,7 @@ function newerMajorError(formatVersion: number): Error {
   return new Error(
     `This Recipe Archive uses format version ${formatVersion}, ` +
       `but this server only understands up to version ${NORISH_ARCHIVE_FORMAT_VERSION}. ` +
-      `Update Norish to import it.`
+      `Update ChowChow to import it.`
   );
 }
 

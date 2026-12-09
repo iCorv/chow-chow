@@ -98,7 +98,7 @@
     "chooseSlot": "Välj måltid"
   },
   "connection": {
-    "connecting": "Ansluter till Norish...",
+    "connecting": "Ansluter till ChowChow...",
     "live": "Ansluten",
     "offline": "Offline",
     "openDetails": "Anslutningsinformation"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Något gick fel.",
-    "message": "Norish stötte på ett fel på den här sidan.",
+    "message": "ChowChow stötte på ett fel på den här sidan.",
     "retry": "Försök igen"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Ansluten",
       "offline": "Offline",
       "forced": "Offline (tvingat)",
-      "liveDescription": "Ansluten till Norish. Ändringar synkroniseras löpande.",
-      "offlineDescription": "Det går inte att nå Norish. Sparade data visas. Ändringar köas och synkroniseras när anslutningen är tillbaka.",
+      "liveDescription": "Ansluten till ChowChow. Ändringar synkroniseras löpande.",
+      "offlineDescription": "Det går inte att nå ChowChow. Sparade data visas. Ändringar köas och synkroniseras när anslutningen är tillbaka.",
       "forcedDescription": "Offlineläget är tvingat för utveckling. Servern kan nås men alla anrop blockeras.",
       "devBadge": "utv"
     },
@@ -290,13 +290,13 @@
     "title": "Nora är också offline.",
     "body": "Den här sidan är inte sparad för offlinebruk. Sidor du nyligen besökt finns fortfarande här.",
     "backOnlineTitle": "Nora hittade anslutningen!",
-    "backOnlineBody": "Norish kan nås igen. Försök läsa in sidan.",
+    "backOnlineBody": "ChowChow kan nås igen. Försök läsa in sidan.",
     "retry": "Försök igen",
-    "home": "Öppna Norish"
+    "home": "Öppna ChowChow"
   },
   "queuedOffline": {
     "title": "Du är offline",
-    "description": "Åtgärden har köats. Norish slutför den automatiskt när du är online igen."
+    "description": "Åtgärden har köats. ChowChow slutför den automatiskt när du är online igen."
   },
   "changedElsewhere": {
     "title": "Inte sparat: det ändrades någon annanstans först"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Lagring otillgänglig",
-    "description": "Norish kunde inte läsa nyckelringen på den här iPhonen.",
+    "description": "ChowChow kunde inte läsa nyckelringen på den här iPhonen.",
     "badgeLabel": "Lagring otillgänglig. Tryck för att spela upp igen."
   },
   "aiKeyRejected": {

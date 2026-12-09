@@ -466,7 +466,7 @@
     "flaggedOnly": "Vain merkityt",
     "flagged": "Merkitty",
     "flagReasons": {
-      "unknown": "Norish ei ollut varma, onko tämä oma ainesosansa.",
+      "unknown": "ChowChow ei ollut varma, onko tämä oma ainesosansa.",
       "unknown-food": "Mikään tunnettu ainesosa ei jaa sanaa tämän nimen kanssa, joten tekoälyltä ei kysytty.",
       "ai-unsure": "Tekoälyltä kysyttiin, onko tämä tunnettu ainesosa, eikä se ollut varma.",
       "food-gone": "Tekoäly yhdisti tämän ainesosaan, joka yhdistettiin ennen kuin nimi ehti mukaan.",
@@ -478,7 +478,7 @@
     "rename": "Nimeä uudelleen",
     "delete": "Poista",
     "deleteTitle": "Poistetaanko {name}?",
-    "deleteConfirm": "Sen käännökset lähtevät mukana, samoin se mitä kotitaloutesi on opettanut Norishille siitä.",
+    "deleteConfirm": "Sen käännökset lähtevät mukana, samoin se mitä kotitaloutesi on opettanut ChowChowille siitä.",
     "deleteTouches": {
       "recipeLines": "{count, plural, one {# reseptin rivi säilyttää tekstinsä ilman ainesosaa} other {# reseptien riviä säilyttää tekstinsä ilman ainesosaa}}",
       "groceries": "{count, plural, one {# ostos säilyttää tekstinsä ilman ainesosaa} other {# ostosta säilyttää tekstinsä ilman ainesosaa}}",
@@ -512,7 +512,7 @@
     "spellingsCount": "{count, plural, one {# kirjoitusasu} other {# kirjoitusasua}}",
     "dataSources": {
       "title": "Tietolähteet",
-      "notice": "Ainesosaluettelo perustuu <off>Open Food Factsin</off> ainesosataksonomiaan, joka on saatavilla <odbl>Open Database License (ODbL)</odbl> -lisenssillä. Norishin siitä rakentama luettelo tarjotaan samalla lisenssillä.",
+      "notice": "Ainesosaluettelo perustuu <off>Open Food Factsin</off> ainesosataksonomiaan, joka on saatavilla <odbl>Open Database License (ODbL)</odbl> -lisenssillä. ChowChowin siitä rakentama luettelo tarjotaan samalla lisenssillä.",
       "nutritionNotice": "Ravintoarvot 100 g:ssa tulevat lähteistä <ciqual>CIQUAL 2025</ciqual> ja CALNUT (ANSES), <usda>USDA FoodData Central</usda> ja <cofid>CoFID</cofid>, yhdistettyinä koodeilla, jotka Open Food Facts antaa kullekin ainekselle. Kotitalouden korjaukset ovat sen omia arvoja, eivät tietoaineistojen.",
       "download": "Lataa ainesosaluettelo (JSON)",
       "downloadOffline": "Voit ladata luettelon, kun olet verkossa.",
@@ -533,12 +533,12 @@
         "cup": "{value} g kupissa",
         "hundredMl": "{value} g 100 ml:ssa"
       },
-      "none": "Norishilla ei vielä ole ravintoarvoja tälle ainekselle. Korjaa se antaaksesi arvot.",
+      "none": "ChowChowilla ei vielä ole ravintoarvoja tälle ainekselle. Korjaa se antaaksesi arvot.",
       "noNumbers": "Ei vielä arvoja 100 g:ssa.",
       "borrowed": "Aineksesta {name}: {source}",
       "source": {
         "code": "{food} · {dataset}",
-        "fix": "{food} · {dataset}, Norishin valitsema",
+        "fix": "{food} · {dataset}, ChowChowin valitsema",
         "name": "{food} · {dataset}, löydetty nimellä",
         "householdFood": "{food} · {dataset}, kotitaloutesi valitsema",
         "household": "Kotitaloutesi omat arvot",
@@ -577,7 +577,7 @@
       "removed": "Takaisin tietoaineistojen arvoihin",
       "errors": {
         "title": "Korjausta ei tallennettu",
-        "unknown-food": "Sitä elintarviketta ei enää ole Norishissa.",
+        "unknown-food": "Sitä elintarviketta ei enää ole ChowChowissa.",
         "empty": "Korjaa ainakin yksi kolmesta.",
         "not-found": "Tätä ainesosaa ei enää ole.",
         "unknown": "Jokin meni vikaan. Yritä uudelleen."
@@ -593,7 +593,7 @@
       "summary": "{value} kcal / 100 g",
       "summaryNone": "Ei vielä ravintoarvoja",
       "current": "Nyt {value} · {source}",
-      "currentNone": "Norishilla ei ole tähän vielä mitään"
+      "currentNone": "ChowChowilla ei ole tähän vielä mitään"
     },
     "errors": {
       "title": "Ainesosaa ei voitu muuttaa",
@@ -869,7 +869,7 @@
       "ingredientWords": {
         "title": "Ainesosasanat",
         "subtitle": "Sanat, joiden mukaan ainesosien nimet luetaan, kielittäin",
-        "description": "Sanat, jotka Norish ohittaa yhdistäessään ainesosien nimiä, kuten ”hienonnettu”, ”iso” tai ”t” sanassa ”sipulit”."
+        "description": "Sanat, jotka ChowChow ohittaa yhdistäessään ainesosien nimiä, kuten ”hienonnettu”, ”iso” tai ”t” sanassa ”sipulit”."
       },
       "recurrence": {
         "title": "Toistokaavat",
@@ -1107,7 +1107,7 @@
       "title": "Sivujen renderöijät",
       "description": "Selaimet, jotka lukevat sivuja, joita tavallinen haku ei pysty lukemaan. Ensin Obscura, sitten Chromium-selain ja lopuksi ratkaisija.",
       "obscura": "Obscura",
-      "obscuraDescription": "Norishin mukana tuleva headless-selain.",
+      "obscuraDescription": "ChowChowin mukana tuleva headless-selain.",
       "obscuraEndpoint": "Obscuran päätepiste",
       "cdpToken": "CDP-tunnus",
       "cdpTokenDescription": "Sama tunnus kuin obscura-palvelussa.",
@@ -1171,7 +1171,7 @@
         "groceryLinking": "Ostosten linkitys",
         "groceryLinkingDescription": "Järjestä kaupan tarjoamat tuotteet ja linkitä se, josta ollaan varmoja",
         "ingredientResolution": "Ainesosien tunnistus",
-        "ingredientResolutionDescription": "Päätä, onko uusi ainesosan nimi ruoka, jonka Norish jo tuntee",
+        "ingredientResolutionDescription": "Päätä, onko uusi ainesosan nimi ruoka, jonka ChowChow jo tuntee",
         "validateEnrichments": "Rikastusten tarkistus",
         "validateEnrichmentsDescription": "Tarkista jokaisen rikastusajon omat väitteet ennen kuin ne tallennetaan"
       },

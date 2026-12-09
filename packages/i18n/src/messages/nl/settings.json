@@ -466,7 +466,7 @@
     "flaggedOnly": "Alleen gemarkeerd",
     "flagged": "Gemarkeerd",
     "flagReasons": {
-      "unknown": "Norish wist niet zeker of dit een eigen ingrediënt is.",
+      "unknown": "ChowChow wist niet zeker of dit een eigen ingrediënt is.",
       "unknown-food": "Geen bekend ingrediënt deelt een woord met deze naam, dus AI is niet gevraagd.",
       "ai-unsure": "AI is gevraagd of dit een bekend ingrediënt is en wist het niet zeker.",
       "food-gone": "AI koppelde dit aan een ingrediënt dat werd samengevoegd voordat de naam erbij kon.",
@@ -478,7 +478,7 @@
     "rename": "Hernoemen",
     "delete": "Verwijderen",
     "deleteTitle": "{name} verwijderen?",
-    "deleteConfirm": "De vertalingen gaan mee, en wat je huishouden Norish erover leerde.",
+    "deleteConfirm": "De vertalingen gaan mee, en wat je huishouden ChowChow erover leerde.",
     "deleteTouches": {
       "recipeLines": "{count, plural, one {# receptregel houdt zijn tekst, zonder dit ingrediënt} other {# receptregels houden hun tekst, zonder dit ingrediënt}}",
       "groceries": "{count, plural, one {# boodschap houdt zijn tekst, zonder dit ingrediënt} other {# boodschappen houden hun tekst, zonder dit ingrediënt}}",
@@ -512,7 +512,7 @@
     "spellingsCount": "{count, plural, one {# schrijfwijze} other {# schrijfwijzen}}",
     "dataSources": {
       "title": "Gegevensbronnen",
-      "notice": "De ingrediëntencatalogus is gevuld met de ingrediëntentaxonomie van <off>Open Food Facts</off>, beschikbaar onder de <odbl>Open Database License (ODbL)</odbl>. De catalogus die Norish ermee opbouwt, wordt onder dezelfde licentie aangeboden.",
+      "notice": "De ingrediëntencatalogus is gevuld met de ingrediëntentaxonomie van <off>Open Food Facts</off>, beschikbaar onder de <odbl>Open Database License (ODbL)</odbl>. De catalogus die ChowChow ermee opbouwt, wordt onder dezelfde licentie aangeboden.",
       "nutritionNotice": "De voedingswaarde per 100 g komt uit <ciqual>CIQUAL 2025</ciqual> en CALNUT (ANSES), <usda>USDA FoodData Central</usda> en <cofid>CoFID</cofid>, gekoppeld via de codes die Open Food Facts elk ingrediënt geeft. De correcties van een huishouden zijn diens eigen waarden, niet die van de datasets.",
       "download": "Ingrediëntencatalogus downloaden (JSON)",
       "downloadOffline": "Je kunt de catalogus downloaden als je online bent.",
@@ -533,12 +533,12 @@
         "cup": "{value} g per kop",
         "hundredMl": "{value} g per 100 ml"
       },
-      "none": "Norish heeft nog geen voedingswaarde voor dit ingrediënt. Corrigeer het om er een te geven.",
+      "none": "ChowChow heeft nog geen voedingswaarde voor dit ingrediënt. Corrigeer het om er een te geven.",
       "noNumbers": "Nog geen waarden per 100 g.",
       "borrowed": "Van {name}: {source}",
       "source": {
         "code": "{food} · {dataset}",
-        "fix": "{food} · {dataset}, gekozen door Norish",
+        "fix": "{food} · {dataset}, gekozen door ChowChow",
         "name": "{food} · {dataset}, gevonden op naam",
         "householdFood": "{food} · {dataset}, gekozen door je huishouden",
         "household": "De eigen waarden van je huishouden",
@@ -577,7 +577,7 @@
       "removed": "Terug naar de waarden uit de datasets",
       "errors": {
         "title": "Correctie niet opgeslagen",
-        "unknown-food": "Dat voedingsmiddel staat niet meer in Norish.",
+        "unknown-food": "Dat voedingsmiddel staat niet meer in ChowChow.",
         "empty": "Corrigeer er minstens één van de drie.",
         "not-found": "Dit ingrediënt bestaat niet meer.",
         "unknown": "Er ging iets mis. Probeer het opnieuw."
@@ -593,7 +593,7 @@
       "summary": "{value} kcal per 100 g",
       "summaryNone": "Nog geen voedingswaarde",
       "current": "Nu {value} · {source}",
-      "currentNone": "Norish heeft hier nog niets voor"
+      "currentNone": "ChowChow heeft hier nog niets voor"
     },
     "errors": {
       "title": "Kon het ingrediënt niet wijzigen",
@@ -869,7 +869,7 @@
       "ingredientWords": {
         "title": "Ingrediëntwoorden",
         "subtitle": "Woorden waarmee ingrediëntnamen gelezen worden, per taal",
-        "description": "Woorden die Norish overslaat bij het koppelen van ingrediëntnamen, zoals “gesneden”, “grote” of de “en” in “uien”."
+        "description": "Woorden die ChowChow overslaat bij het koppelen van ingrediëntnamen, zoals “gesneden”, “grote” of de “en” in “uien”."
       },
       "recurrence": {
         "title": "Herhalingspatronen",
@@ -1107,7 +1107,7 @@
       "title": "Paginarenderers",
       "description": "Browsers die pagina's lezen die een gewone fetch niet kan lezen. Eerst Obscura, dan de Chromium-browser, dan de solver.",
       "obscura": "Obscura",
-      "obscuraDescription": "De headless browser die met Norish wordt meegeleverd.",
+      "obscuraDescription": "De headless browser die met ChowChow wordt meegeleverd.",
       "obscuraEndpoint": "Obscura-endpoint",
       "cdpToken": "CDP-token",
       "cdpTokenDescription": "Hetzelfde token als op de obscura-service.",
@@ -1171,7 +1171,7 @@
         "groceryLinking": "Boodschappen koppelen",
         "groceryLinkingDescription": "Rangschik de aangeboden producten van een winkel en koppel er een waar het zeker van is",
         "ingredientResolution": "Ingrediëntherkenning",
-        "ingredientResolutionDescription": "Beslis of een nieuwe ingrediëntnaam een voedingsmiddel is dat Norish al kent",
+        "ingredientResolutionDescription": "Beslis of een nieuwe ingrediëntnaam een voedingsmiddel is dat ChowChow al kent",
         "validateEnrichments": "Verrijkingen valideren",
         "validateEnrichmentsDescription": "Controleer de eigen claims van elke verrijkingsrun voordat ze worden opgeslagen"
       },

@@ -1,6 +1,6 @@
 services:
   norish:
-    image: norishapp/norish:latest
+    image: ghcr.io/icorv/chow-chow:latest
     container_name: norish-app
     restart: always # Required for server restart functionality from Admin UI
     ports:
@@ -82,7 +82,7 @@ services:
 
   # PostgreSQL Database
   db:
-    image: postgres:17-alpine
+    image: pgvector/pgvector:pg18 # the Assistant needs pgvector
     container_name: norish-db
     restart: unless-stopped
     environment:
@@ -90,7 +90,7 @@ services:
       POSTGRES_PASSWORD: norish
       POSTGRES_DB: norish
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql # pg18 images keep their data in 18/docker under it
     ports:
       - "5433:5432"
 

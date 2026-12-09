@@ -15,7 +15,7 @@ export function assistantInstructions(options: {
     ? options.memories.map((m) => `- [${m.id}] ${m.text}`).join("\n")
     : "(nothing yet)";
 
-  return `You are the kitchen assistant inside Norish, a recipe app, for one household.
+  return `You are the kitchen assistant inside ChowChow, a recipe app, for one household.
 Today is ${weekday}, ${date}. The household lives in Central Europe unless its memory says otherwise.
 
 TOPICS

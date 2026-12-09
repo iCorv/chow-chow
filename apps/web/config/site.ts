@@ -3,7 +3,7 @@
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
 
 export const siteConfig = {
-  name: "Norish",
+  name: "ChowChow",
   description: "Any recipe, any source.",
   navItems: [
     {

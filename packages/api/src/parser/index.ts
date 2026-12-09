@@ -80,7 +80,7 @@ interface StructuredParseOutcome {
  * An honest identity for the plain fetch: Cloudflare challenges a client that claims a
  * browser its TLS handshake doesn't match, and lets a self-named one through.
  */
-const PLAIN_FETCH_USER_AGENT = "Norish";
+const PLAIN_FETCH_USER_AGENT = "ChowChow";
 
 /** Statuses that mean the site turned the request away rather than failed to serve it. */
 const REFUSAL_STATUSES = new Set([401, 403, 429]);

@@ -98,7 +98,7 @@
     "chooseSlot": "Velg tidsluke"
   },
   "connection": {
-    "connecting": "Kobler til Norish...",
+    "connecting": "Kobler til ChowChow...",
     "live": "Tilkoblet",
     "offline": "Frakoblet",
     "openDetails": "Tilkoblingsdetaljer"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Noe gikk galt.",
-    "message": "Norish støtte på en feil på denne siden.",
+    "message": "ChowChow støtte på en feil på denne siden.",
     "retry": "Prøv igjen"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Tilkoblet",
       "offline": "Frakoblet",
       "forced": "Frakoblet (tvunget)",
-      "liveDescription": "Koblet til Norish. Endringer synkroniseres mens du gjør dem.",
-      "offlineDescription": "Får ikke kontakt med Norish. Viser bufrede data; endringer legges i kø og synkroniseres når du er tilkoblet igjen.",
+      "liveDescription": "Koblet til ChowChow. Endringer synkroniseres mens du gjør dem.",
+      "offlineDescription": "Får ikke kontakt med ChowChow. Viser bufrede data; endringer legges i kø og synkroniseres når du er tilkoblet igjen.",
       "forcedDescription": "Frakoblet modus er tvunget for utvikling. Backend er tilgjengelig, men alle forespørsler blokkeres.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora er også frakoblet.",
     "body": "Denne siden er ikke lagret for frakoblet bruk — sider du nylig har besøkt er fortsatt her.",
     "backOnlineTitle": "Nora fant tilkoblingen!",
-    "backOnlineBody": "Norish er tilgjengelig igjen — prøv å laste denne siden på nytt.",
+    "backOnlineBody": "ChowChow er tilgjengelig igjen — prøv å laste denne siden på nytt.",
     "retry": "Prøv igjen",
-    "home": "Åpne Norish"
+    "home": "Åpne ChowChow"
   },
   "queuedOffline": {
     "title": "Du er frakoblet",
-    "description": "Lagt i kø — Norish fullfører dette automatisk når du er tilkoblet igjen."
+    "description": "Lagt i kø — ChowChow fullfører dette automatisk når du er tilkoblet igjen."
   },
   "changedElsewhere": {
     "title": "Ikke lagret: det ble endret et annet sted først"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Lagring utilgjengelig",
-    "description": "Norish kunne ikke lese nøkkelringen på denne iPhonen.",
+    "description": "ChowChow kunne ikke lese nøkkelringen på denne iPhonen.",
     "badgeLabel": "Lagring utilgjengelig. Trykk for å spille av igjen."
   },
   "aiKeyRejected": {

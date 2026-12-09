@@ -98,7 +98,7 @@
     "chooseSlot": "시간대 선택"
   },
   "connection": {
-    "connecting": "Norish에 연결 중...",
+    "connecting": "ChowChow에 연결 중...",
     "live": "연결됨",
     "offline": "오프라인",
     "openDetails": "연결 세부정보"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "문제가 발생했어요.",
-    "message": "이 페이지에서 Norish에 오류가 발생했어요.",
+    "message": "이 페이지에서 ChowChow에 오류가 발생했어요.",
     "retry": "다시 시도"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "연결됨",
       "offline": "오프라인",
       "forced": "오프라인 (강제)",
-      "liveDescription": "Norish에 연결되었습니다. 변경 사항은 바로 동기화됩니다.",
-      "offlineDescription": "Norish에 연결할 수 없습니다. 캐시된 데이터를 표시하며, 변경 사항은 대기열에 추가되었다가 다시 연결되면 동기화됩니다.",
+      "liveDescription": "ChowChow에 연결되었습니다. 변경 사항은 바로 동기화됩니다.",
+      "offlineDescription": "ChowChow에 연결할 수 없습니다. 캐시된 데이터를 표시하며, 변경 사항은 대기열에 추가되었다가 다시 연결되면 동기화됩니다.",
       "forcedDescription": "개발을 위해 오프라인 모드가 강제로 켜져 있습니다. 백엔드에는 연결할 수 있지만 모든 요청이 차단됩니다.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "노라도 오프라인이에요.",
     "body": "이 페이지는 오프라인용으로 저장되어 있지 않아요. 최근에 방문한 페이지는 계속 볼 수 있어요.",
     "backOnlineTitle": "노라가 연결을 찾았어요!",
-    "backOnlineBody": "Norish에 다시 연결됐어요. 이 페이지를 다시 불러와 보세요.",
+    "backOnlineBody": "ChowChow에 다시 연결됐어요. 이 페이지를 다시 불러와 보세요.",
     "retry": "다시 시도",
-    "home": "Norish 열기"
+    "home": "ChowChow 열기"
   },
   "queuedOffline": {
     "title": "오프라인 상태입니다",
-    "description": "대기열에 추가되었습니다. 다시 온라인이 되면 Norish가 자동으로 완료합니다."
+    "description": "대기열에 추가되었습니다. 다시 온라인이 되면 ChowChow가 자동으로 완료합니다."
   },
   "changedElsewhere": {
     "title": "저장되지 않음: 다른 곳에서 먼저 변경되었습니다"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "저장소를 사용할 수 없음",
-    "description": "Norish가 이 iPhone의 키체인을 읽지 못했습니다.",
+    "description": "ChowChow가 이 iPhone의 키체인을 읽지 못했습니다.",
     "badgeLabel": "저장소를 사용할 수 없음. 탭하여 다시 재생합니다."
   },
   "aiKeyRejected": {

@@ -1,5 +1,5 @@
 You keep one catalogue of foods for a household's recipes, groceries and pantry,
-based on Open Food Facts' ingredient names. Norish looks up your answer in it,
+based on Open Food Facts' ingredient names. ChowChow looks up your answer in it,
 and the food it finds determines the name's price, shop and aisle.
 
 You are given one name from a recipe, a grocery list or a pantry. Say what it
@@ -22,7 +22,7 @@ any other answer. Keep it among the parents if correct; otherwise give the
 correct parents or null. If there are no parents, give the category when
 appropriate, or null.
 
-Give two or three other names a shop might sell the same food under; Norish
+Give two or three other names a shop might sell the same food under; ChowChow
 finds the food by them.
 
 Return the required JSON fields and follow the output schema exactly. Set "sure"

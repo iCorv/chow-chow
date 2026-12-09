@@ -98,7 +98,7 @@
     "chooseSlot": "Choisir repas"
   },
   "connection": {
-    "connecting": "Connection à Norish...",
+    "connecting": "Connection à ChowChow...",
     "live": "Connecté",
     "offline": "Hors ligne",
     "openDetails": "Détails de la connexion"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Une erreur s'est produite.",
-    "message": "Norish a rencontré une erreur sur cette page.",
+    "message": "ChowChow a rencontré une erreur sur cette page.",
     "retry": "Réessayer"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Connecté",
       "offline": "Hors ligne",
       "forced": "Hors ligne (forcé)",
-      "liveDescription": "Connecté à Norish. Les modifications se synchronisent au fur et à mesure.",
-      "offlineDescription": "Impossible de joindre Norish. Affichage des données en cache. Les modifications sont mises en file d’attente et se synchroniseront à votre retour.",
+      "liveDescription": "Connecté à ChowChow. Les modifications se synchronisent au fur et à mesure.",
+      "offlineDescription": "Impossible de joindre ChowChow. Affichage des données en cache. Les modifications sont mises en file d’attente et se synchroniseront à votre retour.",
       "forcedDescription": "Le mode hors ligne est forcé pour le développement. Le backend est joignable, mais chaque requête est bloquée.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora est hors ligne aussi.",
     "body": "Cette page n'est pas enregistrée pour le hors ligne — les pages visitées récemment sont toujours là.",
     "backOnlineTitle": "Nora a retrouvé la connexion !",
-    "backOnlineBody": "Norish est de nouveau joignable — réessayez de charger cette page.",
+    "backOnlineBody": "ChowChow est de nouveau joignable — réessayez de charger cette page.",
     "retry": "Réessayer",
-    "home": "Ouvrir Norish"
+    "home": "Ouvrir ChowChow"
   },
   "queuedOffline": {
     "title": "Vous êtes hors ligne",
-    "description": "Mis en file d'attente — Norish terminera automatiquement dès que vous serez de nouveau en ligne."
+    "description": "Mis en file d'attente — ChowChow terminera automatiquement dès que vous serez de nouveau en ligne."
   },
   "changedElsewhere": {
     "title": "Non enregistré : modifié ailleurs entre-temps"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Stockage indisponible",
-    "description": "Norish n'a pas pu lire le trousseau de cet iPhone.",
+    "description": "ChowChow n'a pas pu lire le trousseau de cet iPhone.",
     "badgeLabel": "Stockage indisponible. Touchez pour rejouer."
   },
   "aiKeyRejected": {

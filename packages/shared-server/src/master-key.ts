@@ -85,7 +85,7 @@ export async function readKeyFile(): Promise<KeyFile | null> {
   try {
     return KeyFileSchema.parse(JSON.parse(text));
   } catch {
-    throw refusal(`${keyFilePath()} is not a Norish key file.`);
+    throw refusal(`${keyFilePath()} is not a ChowChow key file.`);
   }
 }
 
@@ -508,7 +508,7 @@ export async function openMasterKey(): Promise<void> {
 
   if (!fingerprint) {
     throw new Error(
-      "This database has no Master Key fingerprint yet. Start the Norish server on it once first."
+      "This database has no Master Key fingerprint yet. Start the ChowChow server on it once first."
     );
   }
   const source = await keySource();

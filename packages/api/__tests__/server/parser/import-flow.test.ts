@@ -250,7 +250,7 @@ describe("parseRecipeFromUrl import flow", () => {
       });
 
       expect(result).toEqual({ recipe: structuredRecipe, usedAI: false });
-      expect(mockPlainFetch).toHaveBeenCalledWith("https://example.com/recipe", "Norish", {
+      expect(mockPlainFetch).toHaveBeenCalledWith("https://example.com/recipe", "ChowChow", {
         tokens,
       });
       expect(mockCallRecipeScrapersParser).toHaveBeenCalledWith({

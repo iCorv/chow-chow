@@ -98,7 +98,7 @@
     "chooseSlot": "Wybierz posiłek"
   },
   "connection": {
-    "connecting": "Łączenie z Norish...",
+    "connecting": "Łączenie z ChowChow...",
     "live": "Połączono",
     "offline": "Offline",
     "openDetails": "Szczegóły połączenia"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Coś poszło nie tak.",
-    "message": "Norish napotkał błąd na tej stronie.",
+    "message": "ChowChow napotkał błąd na tej stronie.",
     "retry": "Spróbuj ponownie"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Połączono",
       "offline": "Offline",
       "forced": "Offline (wymuszony)",
-      "liveDescription": "Połączono z Norish. Zmiany synchronizują się na bieżąco.",
-      "offlineDescription": "Nie można połączyć się z Norish. Wyświetlane są dane z pamięci podręcznej; zmiany trafiają do kolejki i zsynchronizują się, gdy wrócisz online.",
+      "liveDescription": "Połączono z ChowChow. Zmiany synchronizują się na bieżąco.",
+      "offlineDescription": "Nie można połączyć się z ChowChow. Wyświetlane są dane z pamięci podręcznej; zmiany trafiają do kolejki i zsynchronizują się, gdy wrócisz online.",
       "forcedDescription": "Tryb offline jest wymuszony na potrzeby programowania. Backend jest osiągalny, ale każde żądanie jest blokowane.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora też jest offline.",
     "body": "Ta strona nie jest zapisana do trybu offline — ostatnio odwiedzane strony wciąż tu są.",
     "backOnlineTitle": "Nora znalazła połączenie!",
-    "backOnlineBody": "Norish znów jest osiągalny — spróbuj ponownie wczytać tę stronę.",
+    "backOnlineBody": "ChowChow znów jest osiągalny — spróbuj ponownie wczytać tę stronę.",
     "retry": "Spróbuj ponownie",
-    "home": "Otwórz Norish"
+    "home": "Otwórz ChowChow"
   },
   "queuedOffline": {
     "title": "Jesteś offline",
-    "description": "Dodano do kolejki — Norish dokończy to automatycznie, gdy wrócisz online."
+    "description": "Dodano do kolejki — ChowChow dokończy to automatycznie, gdy wrócisz online."
   },
   "changedElsewhere": {
     "title": "Nie zapisano: najpierw zmieniono to gdzie indziej"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Pamięć niedostępna",
-    "description": "Norish nie mógł odczytać pęku kluczy tego iPhone'a.",
+    "description": "ChowChow nie mógł odczytać pęku kluczy tego iPhone'a.",
     "badgeLabel": "Pamięć niedostępna. Dotknij, aby odtworzyć ponownie."
   },
   "aiKeyRejected": {

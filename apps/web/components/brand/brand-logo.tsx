@@ -23,7 +23,7 @@ export function BrandLogo({
 
   return (
     <Image
-      alt="Norish logo"
+      alt="ChowChow logo"
       className={classes}
       height={height}
       priority={priority}

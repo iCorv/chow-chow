@@ -98,7 +98,7 @@
     "chooseSlot": "Choose slot"
   },
   "connection": {
-    "connecting": "Connecting to Norish...",
+    "connecting": "Connecting to ChowChow...",
     "live": "Connected",
     "offline": "Offline",
     "openDetails": "Connection details"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Something went wrong.",
-    "message": "Norish ran into an error on this page.",
+    "message": "ChowChow ran into an error on this page.",
     "retry": "Try again"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Live",
       "offline": "Offline",
       "forced": "Offline (forced)",
-      "liveDescription": "Connected to Norish. Changes sync as you make them.",
-      "offlineDescription": "Can't reach Norish. Showing cached data; changes are queued and sync when you're back.",
+      "liveDescription": "Connected to ChowChow. Changes sync as you make them.",
+      "offlineDescription": "Can't reach ChowChow. Showing cached data; changes are queued and sync when you're back.",
       "forcedDescription": "Offline is forced for development. The backend is reachable but every request is blocked.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora is offline too.",
     "body": "This page isn't saved for offline — pages you've visited recently are still here.",
     "backOnlineTitle": "Nora found the connection!",
-    "backOnlineBody": "Norish is reachable again — try loading this page.",
+    "backOnlineBody": "ChowChow is reachable again — try loading this page.",
     "retry": "Try again",
-    "home": "Open Norish"
+    "home": "Open ChowChow"
   },
   "queuedOffline": {
     "title": "You're offline",
-    "description": "Queued — Norish will finish this automatically when you're back online."
+    "description": "Queued — ChowChow will finish this automatically when you're back online."
   },
   "changedElsewhere": {
     "title": "Not saved: it changed elsewhere first"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Storage unavailable",
-    "description": "Norish couldn't read this iPhone's keychain.",
+    "description": "ChowChow couldn't read this iPhone's keychain.",
     "badgeLabel": "Storage unavailable. Tap to replay."
   },
   "aiKeyRejected": {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { isUpdateAvailable } from "@norish/shared/lib/version";
 
-const GITHUB_TAGS_URL = "https://api.github.com/repos/norish-recipes/norish/tags";
+const GITHUB_TAGS_URL = "https://api.github.com/repos/iCorv/chow-chow/tags";
 
 /** A GitHub read, not a tRPC one: no generated key exists for it. */
 const LATEST_VERSION_KEY = ["version", "latest"] as const;
@@ -44,7 +44,7 @@ export function useVersionQuery(currentVersion: string) {
     latestVersion: latestVersion ?? null,
     updateAvailable,
     releaseUrl: latestVersion
-      ? `https://github.com/norish-recipes/norish/releases/tag/v${latestVersion}`
+      ? `https://github.com/iCorv/chow-chow/releases/tag/v${latestVersion}`
       : null,
     isLoading,
   };

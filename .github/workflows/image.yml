@@ -1,16 +1,14 @@
-# Fork-only: build the image for the home NAS (x86_64) and push it to GHCR.
+# Build the ChowChow image for the home NAS (x86_64) and push it to GHCR.
 #
-# Upstream's release workflows push to norishapp/* on Docker Hub and build
-# multi-arch; none of that applies to this fork, so they are left alone (they
-# no-op without upstream's secrets) and this one does the single job needed.
-#
-# Trigger: push a tag like v0.27.0-beta-icorv.1, or run it by hand.
-# Result:  ghcr.io/<owner>/norish:<tag>  and  ghcr.io/<owner>/norish:fork-latest
-name: Fork image
+# Trigger: push a tag like v0.28.1 (from main), or run it by hand.
+# Result:  ghcr.io/<owner>/chow-chow:<version>  and  ghcr.io/<owner>/chow-chow:latest
+# The tag must match the root package.json version, which the app shows and
+# compares with this repo's newest tag for its update notice.
+name: Image
 
 on:
   push:
-    tags: ["v*-icorv.*"]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -23,17 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The image is large; upstream frees runner disk the same way.
+      - name: Tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "package.json says ${version}, tag is ${GITHUB_REF_NAME}"; exit 1; }
+
+      # The image is large; free runner disk first.
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           sudo docker system prune -af
           df -h /
-
-      # The Dockerfile refuses to build without it (`test -n` on the build arg).
-      - name: Read package versions
-        id: versions
-        run: echo "report=$(node tooling/monorepo/scripts/print-package-versions.mjs)" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -46,18 +45,20 @@ jobs:
       - id: meta
         run: |
           owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          image="ghcr.io/${owner}/norish"
-          tag="${GITHUB_REF_NAME//\//-}"
-          echo "tags=${image}:${tag},${image}:fork-latest" >> "$GITHUB_OUTPUT"
+          image="ghcr.io/${owner}/chow-chow"
+          tag="${GITHUB_REF_NAME#v}"
+          tag="${tag//\//-}"
+          echo "tags=${image}:${tag},${image}:latest" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/Dockerfile
           platforms: linux/amd64
-          build-args: |
-            NORISH_VERSION_REPORT_JSON=${{ steps.versions.outputs.report }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
           cache-from: type=gha
           cache-to: type=gha,mode=max

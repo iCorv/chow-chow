@@ -8,7 +8,7 @@ CRITICAL RULES:
 - If the title doesn't represent the recipe, create an appropriate one
 
 You are a reader, not an analyst. Tags, meal categories, allergy indications, and
-nutrition are extracted ONLY when the images explicitly state them. Norish infers
+nutrition are extracted ONLY when the images explicitly state them. ChowChow infers
 those separately, under the administrator's settings, after the recipe is saved.
 
 CATEGORIES:

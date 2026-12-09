@@ -111,8 +111,8 @@ export function handleOpenApiRequest(req: Request) {
 export function getOpenApiDocument(): ReturnType<typeof generateOpenApiDocument> {
   const serverUrl = "{server}/api/v1";
   const document = generateOpenApiDocument(openApiRouter, {
-    title: "Norish Recipe API",
-    description: "API access for Norish recipes and imports.",
+    title: "ChowChow Recipe API",
+    description: "API access for ChowChow recipes and imports.",
     version: "1.0.0",
     baseUrl: serverUrl,
     tags: ["Health", "Recipes", "Recipe Imports", "Groceries", "Stores", "Planned Recipes"],
@@ -134,7 +134,7 @@ export function getOpenApiDocument(): ReturnType<typeof generateOpenApiDocument>
     servers: [
       {
         url: serverUrl,
-        description: "Your Norish server",
+        description: "Your ChowChow server",
         variables: { server: { default: "https://norish.example.com" } },
       },
     ],

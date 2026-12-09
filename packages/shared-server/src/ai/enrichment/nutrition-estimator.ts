@@ -76,7 +76,7 @@ function lineText(line: IngredientForEstimation): string {
 function countedSection(counted: readonly CountedForEstimation[]): string {
   return [
     "Already counted:",
-    "The recipe also has these lines. Norish has already counted them from food composition data, and their numbers are for the whole line, not per serving. Do not include them in your estimate: estimate only the ingredients listed above, per serving.",
+    "The recipe also has these lines. ChowChow has already counted them from food composition data, and their numbers are for the whole line, not per serving. Do not include them in your estimate: estimate only the ingredients listed above, per serving.",
     ...counted.map(
       (line) =>
         `- ${line.text}: ${rounded(line.calories)} kcal, ${rounded(line.fat)} g fat, ${rounded(line.carbs)} g carbohydrates, ${rounded(line.protein)} g protein`

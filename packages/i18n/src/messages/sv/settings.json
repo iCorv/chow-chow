@@ -466,7 +466,7 @@
     "flaggedOnly": "Endast flaggade",
     "flagged": "Flaggad",
     "flagReasons": {
-      "unknown": "Norish kunde inte avgöra om detta är ett eget livsmedel.",
+      "unknown": "ChowChow kunde inte avgöra om detta är ett eget livsmedel.",
       "unknown-food": "Inget känt livsmedel delar något ord med det här namnet, så AI tillfrågades inte.",
       "ai-unsure": "AI tillfrågades om detta är ett känt livsmedel men kunde inte avgöra det.",
       "food-gone": "AI matchade detta med ett livsmedel som hann slås ihop med ett annat innan namnet kunde kopplas till det.",
@@ -478,7 +478,7 @@
     "rename": "Byt namn",
     "delete": "Ta bort",
     "deleteTitle": "Ta bort {name}?",
-    "deleteConfirm": "Översättningarna och det ditt hushåll har lärt Norish om ingrediensen tas också bort. En ingrediens som fortfarande används i ett recept, inköpslistan eller skafferiet kan inte tas bort. Slå ihop den med en annan istället.",
+    "deleteConfirm": "Översättningarna och det ditt hushåll har lärt ChowChow om ingrediensen tas också bort. En ingrediens som fortfarande används i ett recept, inköpslistan eller skafferiet kan inte tas bort. Slå ihop den med en annan istället.",
     "deleteTouches": {
       "recipeLines": "{count, plural, one {# receptrad behåller sin text utan den} other {# receptrader behåller sin text utan den}}",
       "groceries": "{count, plural, one {# inköpsvara behåller sin text utan den} other {# inköpsvaror behåller sin text utan den}}",
@@ -512,7 +512,7 @@
     "spellingsCount": "{count, plural, one {# stavning} other {# stavningar}}",
     "dataSources": {
       "title": "Datakällor",
-      "notice": "Ingredienskatalogen bygger på ingredienstaxonomin från <off>Open Food Facts</off>, som är tillgänglig under <odbl>Open Database License (ODbL)</odbl>. Katalogen som Norish skapar utifrån den tillhandahålls under samma licens.",
+      "notice": "Ingredienskatalogen bygger på ingredienstaxonomin från <off>Open Food Facts</off>, som är tillgänglig under <odbl>Open Database License (ODbL)</odbl>. Katalogen som ChowChow skapar utifrån den tillhandahålls under samma licens.",
       "nutritionNotice": "Näringsvärden per 100 g kommer från <ciqual>CIQUAL 2025</ciqual> och CALNUT (ANSES), <usda>USDA FoodData Central</usda> och <cofid>CoFID</cofid>, sammankopplade via koderna som Open Food Facts ger varje livsmedel. Hushållets rättelser är egna värden och kommer inte från datamängderna.",
       "download": "Ladda ner ingredienskatalogen (JSON)",
       "downloadOffline": "Du kan ladda ned katalogen när du är online.",
@@ -533,12 +533,12 @@
         "cup": "{value} g per cup",
         "hundredMl": "{value} g per 100 ml"
       },
-      "none": "Norish har inga näringsvärden för det här livsmedlet ännu. Lägg till värden genom att rätta det.",
+      "none": "ChowChow har inga näringsvärden för det här livsmedlet ännu. Lägg till värden genom att rätta det.",
       "noNumbers": "Inga värden per 100 g ännu.",
       "borrowed": "Från {name}: {source}",
       "source": {
         "code": "{food} · {dataset}",
-        "fix": "{food} · {dataset}, valt av Norish",
+        "fix": "{food} · {dataset}, valt av ChowChow",
         "name": "{food} · {dataset}, matchat efter namn",
         "householdFood": "{food} · {dataset}, valt av ditt hushåll",
         "household": "Ditt hushålls egna värden",
@@ -577,7 +577,7 @@
       "removed": "Återställt till datakällornas värden",
       "errors": {
         "title": "Det gick inte att spara rättelsen",
-        "unknown-food": "Det livsmedlet från datakällan finns inte längre i Norish.",
+        "unknown-food": "Det livsmedlet från datakällan finns inte längre i ChowChow.",
         "empty": "Rätta minst ett av de tre alternativen.",
         "not-found": "Det här livsmedlet har tagits bort.",
         "unknown": "Något gick fel. Försök igen."
@@ -593,7 +593,7 @@
       "summary": "{value} kcal per 100 g",
       "summaryNone": "Inga näringsvärden ännu",
       "current": "Nu {value} · {source}",
-      "currentNone": "Norish har inga uppgifter om detta ännu"
+      "currentNone": "ChowChow har inga uppgifter om detta ännu"
     },
     "errors": {
       "title": "Det gick inte att ändra ingrediensen",
@@ -869,7 +869,7 @@
       "ingredientWords": {
         "title": "Ingrediensord",
         "subtitle": "Ord som används vid tolkning av ingrediensnamn, per språk",
-        "description": "Ord som Norish hoppar över när ingrediensnamn matchas, till exempel ”hackad”, ”stor” eller ”s” i engelska ”onions”."
+        "description": "Ord som ChowChow hoppar över när ingrediensnamn matchas, till exempel ”hackad”, ”stor” eller ”s” i engelska ”onions”."
       },
       "recurrence": {
         "title": "Upprepningsmönster",
@@ -1107,7 +1107,7 @@
       "title": "Sidrenderare",
       "description": "Webbläsare som läser sidor som en vanlig hämtning inte klarar. Obscura provas först, sedan Chromium-webbläsaren och sist lösaren.",
       "obscura": "Obscura",
-      "obscuraDescription": "Den headless-webbläsare som ingår i Norish.",
+      "obscuraDescription": "Den headless-webbläsare som ingår i ChowChow.",
       "obscuraEndpoint": "Obscura-adress",
       "cdpToken": "CDP-token",
       "cdpTokenDescription": "Samma token som på obscura-tjänsten.",
@@ -1171,7 +1171,7 @@
         "groceryLinking": "Koppling av inköpsvaror",
         "groceryLinkingDescription": "Rangordna butikens produkter och koppla en produkt när modellen är säker",
         "ingredientResolution": "Identifiering av ingredienser",
-        "ingredientResolutionDescription": "Avgör om ett nytt ingrediensnamn är ett livsmedel som Norish redan känner till",
+        "ingredientResolutionDescription": "Avgör om ett nytt ingrediensnamn är ett livsmedel som ChowChow redan känner till",
         "validateEnrichments": "Validera kompletteringar",
         "validateEnrichmentsDescription": "Kontrollera varje kompletterings påståenden innan de sparas"
       },
@@ -1209,7 +1209,7 @@
       "ingredientLinkingDescription": "Används för att koppla varje steg till de ingrediensrader det använder",
       "ingredientLinkingPlaceholder": "Prompt för att koppla ingredienser till steg...",
       "ingredientResolution": "Prompt för identifiering av ingredienser",
-      "ingredientResolutionDescription": "Används för att avgöra om ett nytt ingrediensnamn är ett livsmedel som Norish redan känner till",
+      "ingredientResolutionDescription": "Används för att avgöra om ett nytt ingrediensnamn är ett livsmedel som ChowChow redan känner till",
       "ingredientResolutionPlaceholder": "Prompt för att känna igen ingrediensnamn...",
       "ingredientMatch": "Prompt för matchning av ingredienser",
       "ingredientMatchDescription": "Skickas till språkmodellen när AI:s namn hittar flera livsmedel i katalogen, eller bara livsmedel som skiljer sig med en bokstav, med namnet och de livsmedlen tillagda efteråt. Anger vilket av dem namnet är, om något.",

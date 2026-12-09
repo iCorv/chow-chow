@@ -98,7 +98,7 @@
     "chooseSlot": "Valitse ateria"
   },
   "connection": {
-    "connecting": "Yhdistetään Norishiin...",
+    "connecting": "Yhdistetään ChowChowiin...",
     "live": "Yhteydessä",
     "offline": "Offline-tilassa",
     "openDetails": "Yhteyden tiedot"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Jokin meni pieleen.",
-    "message": "Norish kohtasi virheen tällä sivulla.",
+    "message": "ChowChow kohtasi virheen tällä sivulla.",
     "retry": "Yritä uudelleen"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Yhteydessä",
       "offline": "Offline-tilassa",
       "forced": "Offline (pakotettu)",
-      "liveDescription": "Yhteys Norishiin on muodostettu. Muutokset synkronoituvat sitä mukaa kun teet niitä.",
-      "offlineDescription": "Norishia ei tavoiteta. Näytetään välimuistin tiedot; muutokset jonotetaan ja synkronoidaan kun yhteys palaa.",
+      "liveDescription": "Yhteys ChowChowiin on muodostettu. Muutokset synkronoituvat sitä mukaa kun teet niitä.",
+      "offlineDescription": "ChowChowia ei tavoiteta. Näytetään välimuistin tiedot; muutokset jonotetaan ja synkronoidaan kun yhteys palaa.",
       "forcedDescription": "Offline-tila on pakotettu kehitystä varten. Palvelin on tavoitettavissa, mutta jokainen pyyntö estetään.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Norakin on offline-tilassa.",
     "body": "Tätä sivua ei ole tallennettu offline-käyttöön – äskettäin avaamasi sivut ovat yhä täällä.",
     "backOnlineTitle": "Nora löysi yhteyden!",
-    "backOnlineBody": "Norish on taas tavoitettavissa – kokeile ladata tämä sivu.",
+    "backOnlineBody": "ChowChow on taas tavoitettavissa – kokeile ladata tämä sivu.",
     "retry": "Yritä uudelleen",
-    "home": "Avaa Norish"
+    "home": "Avaa ChowChow"
   },
   "queuedOffline": {
     "title": "Olet offline-tilassa",
-    "description": "Jonossa – Norish viimeistelee tämän automaattisesti, kun yhteys palaa."
+    "description": "Jonossa – ChowChow viimeistelee tämän automaattisesti, kun yhteys palaa."
   },
   "changedElsewhere": {
     "title": "Ei tallennettu: sitä muutettiin ensin muualla"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Tallennustila ei ole käytettävissä",
-    "description": "Norish ei voinut lukea tämän iPhonen avainnippua.",
+    "description": "ChowChow ei voinut lukea tämän iPhonen avainnippua.",
     "badgeLabel": "Tallennustila ei ole käytettävissä. Toista napauttamalla."
   },
   "aiKeyRejected": {

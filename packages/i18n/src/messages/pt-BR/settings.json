@@ -466,7 +466,7 @@
     "flaggedOnly": "Somente marcados",
     "flagged": "Marcado",
     "flagReasons": {
-      "unknown": "O Norish não tinha certeza de que este é um ingrediente próprio.",
+      "unknown": "O ChowChow não tinha certeza de que este é um ingrediente próprio.",
       "unknown-food": "Nenhum ingrediente conhecido compartilha uma palavra com este nome, então a IA não foi consultada.",
       "ai-unsure": "A IA foi consultada se é um ingrediente conhecido e não tinha certeza.",
       "food-gone": "A IA o associou a um ingrediente mesclado antes que o nome pudesse se juntar a ele.",
@@ -478,7 +478,7 @@
     "rename": "Renomear",
     "delete": "Excluir",
     "deleteTitle": "Excluir {name}?",
-    "deleteConfirm": "Suas traduções vão junto, e o que sua casa ensinou ao Norish sobre ele.",
+    "deleteConfirm": "Suas traduções vão junto, e o que sua casa ensinou ao ChowChow sobre ele.",
     "deleteTouches": {
       "recipeLines": "{count, plural, one {# linha de receita mantém seu texto, sem este ingrediente} other {# linhas de receita mantêm seu texto, sem este ingrediente}}",
       "groceries": "{count, plural, one {# compra mantém seu texto, sem este ingrediente} other {# compras mantêm seu texto, sem este ingrediente}}",
@@ -512,7 +512,7 @@
     "spellingsCount": "{count, plural, one {# grafia} other {# grafias}}",
     "dataSources": {
       "title": "Fontes de dados",
-      "notice": "O catálogo de ingredientes parte da taxonomia de ingredientes do <off>Open Food Facts</off>, disponível sob a <odbl>Open Database License (ODbL)</odbl>. O catálogo que o Norish constrói a partir dela é oferecido sob a mesma licença.",
+      "notice": "O catálogo de ingredientes parte da taxonomia de ingredientes do <off>Open Food Facts</off>, disponível sob a <odbl>Open Database License (ODbL)</odbl>. O catálogo que o ChowChow constrói a partir dela é oferecido sob a mesma licença.",
       "nutritionNotice": "A informação nutricional por 100 g vem de <ciqual>CIQUAL 2025</ciqual> e CALNUT (ANSES), <usda>USDA FoodData Central</usda> e <cofid>CoFID</cofid>, ligados pelos códigos que o Open Food Facts dá a cada ingrediente. As correções de uma casa são valores dela, não dos conjuntos de dados.",
       "download": "Baixar o catálogo de ingredientes (JSON)",
       "downloadOffline": "Você pode baixar o catálogo quando estiver online.",
@@ -533,12 +533,12 @@
         "cup": "{value} g por xícara",
         "hundredMl": "{value} g por 100 ml"
       },
-      "none": "O Norish ainda não tem informação nutricional deste ingrediente. Corrija para dar uma a ele.",
+      "none": "O ChowChow ainda não tem informação nutricional deste ingrediente. Corrija para dar uma a ele.",
       "noNumbers": "Ainda não há valores por 100 g.",
       "borrowed": "De {name}: {source}",
       "source": {
         "code": "{food} · {dataset}",
-        "fix": "{food} · {dataset}, escolhido pelo Norish",
+        "fix": "{food} · {dataset}, escolhido pelo ChowChow",
         "name": "{food} · {dataset}, encontrado pelo nome",
         "householdFood": "{food} · {dataset}, escolhido pela sua casa",
         "household": "Os valores próprios da sua casa",
@@ -577,7 +577,7 @@
       "removed": "De volta aos valores dos conjuntos de dados",
       "errors": {
         "title": "Não foi possível salvar a correção",
-        "unknown-food": "Esse alimento não está mais no Norish.",
+        "unknown-food": "Esse alimento não está mais no ChowChow.",
         "empty": "Corrija pelo menos um dos três.",
         "not-found": "Este ingrediente não existe mais.",
         "unknown": "Algo deu errado. Tente novamente."
@@ -593,7 +593,7 @@
       "summary": "{value} kcal por 100 g",
       "summaryNone": "Ainda sem informação nutricional",
       "current": "Agora {value} · {source}",
-      "currentNone": "O Norish ainda não tem nada para isto"
+      "currentNone": "O ChowChow ainda não tem nada para isto"
     },
     "errors": {
       "title": "Não foi possível alterar o ingrediente",
@@ -869,7 +869,7 @@
       "ingredientWords": {
         "title": "Palavras dos ingredientes",
         "subtitle": "Palavras pelas quais os nomes dos ingredientes são lidos, por idioma",
-        "description": "Palavras que o Norish ignora ao comparar nomes de ingredientes, como “picado”, “grande” ou o “s” de “cebolas”."
+        "description": "Palavras que o ChowChow ignora ao comparar nomes de ingredientes, como “picado”, “grande” ou o “s” de “cebolas”."
       },
       "recurrence": {
         "title": "Padrões de recorrência",
@@ -1107,7 +1107,7 @@
       "title": "Renderizadores de páginas",
       "description": "Navegadores que leem páginas que uma requisição simples não consegue ler. Primeiro o Obscura, depois o navegador Chromium e por fim o solucionador.",
       "obscura": "Obscura",
-      "obscuraDescription": "O navegador headless que acompanha o Norish.",
+      "obscuraDescription": "O navegador headless que acompanha o ChowChow.",
       "obscuraEndpoint": "Endpoint do Obscura",
       "cdpToken": "Token CDP",
       "cdpTokenDescription": "O mesmo token do serviço obscura.",
@@ -1171,7 +1171,7 @@
         "groceryLinking": "Vinculação de compras",
         "groceryLinkingDescription": "Ordenar os produtos oferecidos por uma loja e vincular um do qual tenha certeza",
         "ingredientResolution": "Reconhecimento de ingredientes",
-        "ingredientResolutionDescription": "Decidir se um novo nome de ingrediente é um alimento que o Norish já conhece",
+        "ingredientResolutionDescription": "Decidir se um novo nome de ingrediente é um alimento que o ChowChow já conhece",
         "validateEnrichments": "Validar enriquecimentos",
         "validateEnrichmentsDescription": "Verificar as afirmações de cada enriquecimento antes de serem gravadas"
       },

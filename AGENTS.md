@@ -1,10 +1,12 @@
-# Norish Agent Guide
+# ChowChow Agent Guide
 
 Use this file for lightweight repo context.
 
+ChowChow is a standalone project derived from [Norish](https://github.com/norish-recipes/norish) (AGPL-3.0) at v0.28.0-beta. It no longer merges upstream: change any code freely. Internal names (`@norish/*` packages, env vars, the `.norishrecipes` archive format) stay as they are because the running install and existing exports depend on them.
+
 ## Product
 
-- Norish is a household-first recipe app for planning meals, sharing groceries, and cooking together.
+- ChowChow is a household-first recipe app for planning meals, sharing groceries, and cooking together.
 - Main domains are recipes, groceries, meal planning, household collaboration, auth, imports, and AI-assisted parsing.
 
 ## Stack
@@ -12,22 +14,19 @@ Use this file for lightweight repo context.
 - Node.js 26 + TypeScript
 - pnpm workspaces + Turborepo
 - `apps/web`: Next.js 16 App Router, React 19, HeroUI v3 (`@heroui/react`), Tailwind CSS v4, Motion, TanStack Query, custom Node server run from source through tsx (compiled to JavaScript in the Docker image)
-- `apps/mobile`: Expo SDK 58, Expo Router, React Native 0.88, React 19, HeroUI Native v1 (`heroui-native`), Uniwind, Tailwind CSS v4 theme tokens, TanStack Query
 - tRPC, PostgreSQL + Drizzle, Valkey + BullMQ, Better Auth
 
-This Next.js has breaking changes from your training data: read the relevant guide in `apps/web/node_modules/next/dist/docs/` before writing Next code. Landing sets `agentRules: false`, so `next dev` writes no app-level AGENTS.md.
+This Next.js has breaking changes from your training data: read the relevant guide in `apps/web/node_modules/next/dist/docs/` before writing Next code.
 
 ## Repo Shape
 
 - `apps/web` - web app and its custom server, run from source through tsx (compiled to JavaScript in the Docker image)
-- `apps/mobile` - Expo app, started with `pnpm dev:mobile`. `expo install --check` is the authority for its Expo pins, except React and React DOM, which follow the catalog (`expo.install.exclude`): SDK 58 pins 19.3.0 and React Native 0.88 runs on 19.3.1
 - `packages/api` - server domain logic
 - `packages/trpc` - tRPC routers and API surface
 - `packages/db` - repositories and migrations; the Drizzle tables are in `packages/db-schema`
-- `packages/shared-react` - React logic both apps share, by domain
+- `packages/shared-react` - React logic for the web app, by domain (it was shared with the removed mobile app)
 - `packages/shared`, `packages/shared-server`, `packages/ui`, `packages/config`, `packages/i18n`, `packages/auth`, `packages/queue` - shared package layer
 - `tooling/` - shared lint, format, TypeScript, Tailwind, GitHub, and monorepo tooling
-- `apps/quick-import-extension` - a git submodule of [Norish-Quick-Import-Extension](https://github.com/AfoxDesignz/Norish-Quick-Import-Extension), checked out here for visibility only. It is not maintained from this repo: it sits outside the pnpm workspace, no gate reaches it, and a change there is a PR to that repository rather than a commit here. Leave it out of repo-wide work such as dependency sweeps.
 
 ### The AI boundary
 
@@ -49,7 +48,7 @@ sections (never passing a finished prompt string — ADR-0016).
 - Keep root scripts and config minimal; workspace ownership should stay inside the owning app, package, or tooling workspace.
 - Prefer existing shared abstractions before adding new ones.
 - Text becomes an ingredient line only through `@norish/shared/lib/ingredient-line.ts`; lint permits only that module to import `parse-ingredient`.
-- Placing code or state in `apps/web`, `apps/mobile` or `packages/shared-react` follows "App architecture" in `CONTRIBUTING.md`. The [architecture page](https://docs.norish.dev/development/architecture) (`apps/docs/docs/development/architecture.md`) maps every workspace and traces a read, a write and a realtime update.
+- Placing code or state in `apps/web` or `packages/shared-react` follows "App architecture" in `CONTRIBUTING.md`.
 - Use `@/` imports where the workspace already supports them.
 - Use the existing logger patterns instead of `console.log`.
 - Avoid `as any`, `@ts-ignore`, and `@ts-expect-error`.
@@ -61,7 +60,7 @@ sections (never passing a finished prompt string — ADR-0016).
 
 ### Issue tracker
 
-Working tickets and specs live as committed markdown under `.scratch/<feature>/`, so they need no tracker account and travel with the branch; GitHub Issues is the community inbox and Linear (`GEZ`) the maintainer backlog, both read-only to the skills. See `docs/agents/issue-tracker.md`.
+Working tickets and specs live as committed markdown under `.scratch/<feature>/` (the older ones are upstream Norish's). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -73,7 +72,7 @@ One glossary at root `CONTEXT.md` (a `###` section per feature area); ADRs in pe
 
 ### Feature docs & release notes
 
-Every feature PR updates the Target Version's release notes and the docs in `apps/docs` (pages with screenshots; env vars land in `.env.example`, a configuration page, and Upgrade notes). See `docs/agents/feature-docs.md`.
+New env vars land in `.env.example`. The docs site (`apps/docs`) was removed with the decoupling; `docs/agents/feature-docs.md` describes upstream's process.
 
 <!-- BEGIN:turborepo-agent-rules -->
 

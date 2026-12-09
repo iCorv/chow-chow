@@ -197,7 +197,7 @@ export const healthLive = publicProcedure
       path: "/health/live",
       protect: false,
       tags: ["Health"],
-      summary: "Check whether Norish is alive",
+      summary: "Check whether ChowChow is alive",
       description:
         "Answers 200 while the server responds and its internal parser, when running, answers its own health check. The parser starts on the first URL import and stops when idle, reported as `idle`. Checks neither the database nor Valkey. Point restart probes (Docker HEALTHCHECK, Kubernetes liveness) here.",
       successDescription: "The server and its parser are alive.",
@@ -247,7 +247,7 @@ export const healthReady = publicProcedure
       path: "/health/ready",
       protect: false,
       tags: ["Health"],
-      summary: "Check whether Norish is ready for traffic",
+      summary: "Check whether ChowChow is ready for traffic",
       description:
         "Answers 503 while the database or Valkey is unreachable, and 200 otherwise, reporting the running server version. The parser's state is in the response but does not fail the check. Point readiness probes and load balancers here.",
       successDescription: "The database and Valkey are healthy.",
@@ -265,7 +265,7 @@ export const health = publicProcedure
       path: "/health",
       protect: false,
       tags: ["Health"],
-      summary: "Check whether Norish is ready for traffic (deprecated)",
+      summary: "Check whether ChowChow is ready for traffic (deprecated)",
       description:
         "Deprecated: use /health/live for restart probes and /health/ready for traffic. Answers exactly as /health/ready.",
       deprecated: true,

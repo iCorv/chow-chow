@@ -250,7 +250,7 @@ RUN cd apps/web && node /app/docker/compile-workspace.mjs \
 # in a later layer would leave them in its base layer.
 FROM alpine:${ALPINE_VERSION} AS runtime
 
-LABEL org.opencontainers.image.source="https://github.com/norish-recipes/norish"
+LABEL org.opencontainers.image.source="https://github.com/iCorv/chow-chow"
 
 COPY --from=base /usr/local/bin/node /usr/local/bin/node
 

@@ -71,8 +71,8 @@
   },
   "widgets": {
     "nothingPlanned": "Ничего не запланировано",
-    "signIn": "Откройте Norish, чтобы войти",
-    "open": "Открыть Norish",
+    "signIn": "Откройте ChowChow, чтобы войти",
+    "open": "Открыть ChowChow",
     "more": "ещё +{count}"
   },
   "plans": {

@@ -380,7 +380,7 @@ export function AssistantScreen() {
         <div ref={endRef} />
       </div>
 
-      <div className="bg-background/95 fixed inset-x-0 bottom-20 z-30 border-t px-4 py-3 backdrop-blur md:bottom-0">
+      <div className="bg-background fixed inset-x-0 bottom-20 z-30 border-t px-4 py-3 md:bottom-0">
         <div className="mx-auto flex max-w-2xl flex-col gap-2">
           {pending.length ? (
             <div className="flex gap-2">

@@ -294,13 +294,13 @@ export async function refreshIngredientCatalogue(
     throw new Error(`Fetching the ingredient catalogue failed: HTTP ${response.status}`);
   }
   if (Number(response.headers.get("content-length") ?? 0) > MAX_FILE_BYTES) {
-    throw new Error("The ingredient catalogue is larger than Norish reads");
+    throw new Error("The ingredient catalogue is larger than ChowChow reads");
   }
 
   const file = await response.text();
 
   if (file.length > MAX_FILE_BYTES) {
-    throw new Error("The ingredient catalogue is larger than Norish reads");
+    throw new Error("The ingredient catalogue is larger than ChowChow reads");
   }
 
   const read = seedEntriesOf(file);

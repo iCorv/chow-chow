@@ -1,76 +1,27 @@
-<p align="center"><a href="https://norish.dev"><img src=".github/assets/readme/link-top-website.png" width="20%" align="top" alt="Website"></a><a href="https://docs.norish.dev"><img src=".github/assets/readme/link-top-docs.png" width="20%" align="top" alt="Docs"></a><a href="https://github.com/norish-recipes/Norish/blob/main/LICENSE"><img src=".github/assets/readme/link-top-license.png" width="20%" align="top" alt="License: AGPL-3.0"></a><a href="https://hub.docker.com/r/norishapp/norish"><img src=".github/assets/readme/link-top-docker.png" width="20%" align="top" alt="Docker Hub"></a><a href="https://buymeacoffee.com/mikevanes"><img src=".github/assets/readme/link-top-coffee.png" width="20%" align="top" alt="Buy me a coffee"></a><img src=".github/assets/readme/hero.png" width="100%" align="top" alt="Norish. Any recipe, any source. Import from recipe sites, YouTube, Instagram, photos and pasted text."><a href="#quick-start"><img src=".github/assets/readme/quickstart.png" width="100%" align="top" alt="Set it up using Docker Compose. Jump to the quick start."></a><img src=".github/assets/readme/duo.png" width="100%" align="top" alt="Scale any recipe: change the servings or switch between US and metric. Focus on cooking: timers, the ingredients each step needs, and the screen stays on."><img src=".github/assets/readme/trio.png" width="100%" align="top" alt="Plan the week in one shared meal calendar, do the groceries on a list synced in real time, and skip what is already in your pantry."><img src=".github/assets/readme/selfhost.png" width="100%" align="top" alt="Free and open source. Works offline, sign in with OIDC, GitHub, Google or email, and 17 languages."><a href="https://norish.dev"><img src=".github/assets/readme/link-website.png" width="20%" align="top" alt="Website"></a><a href="https://docs.norish.dev"><img src=".github/assets/readme/link-docs.png" width="20%" align="top" alt="Docs"></a><a href="https://github.com/norish-recipes/Norish/blob/main/LICENSE"><img src=".github/assets/readme/link-license.png" width="20%" align="top" alt="License: AGPL-3.0"></a><a href="https://hub.docker.com/r/norishapp/norish"><img src=".github/assets/readme/link-docker.png" width="20%" align="top" alt="Docker Hub"></a><a href="https://buymeacoffee.com/mikevanes"><img src=".github/assets/readme/link-coffee.png" width="20%" align="top" alt="Buy me a coffee"></a></p>
+# ChowChow
 
-<a name="quick-start"></a>
-<p><img src=".github/assets/readme/quickstart-head.png" width="100%" align="top" alt="Quick start: save the file below as compose.yaml, set the token and run docker compose up -d"></p>
+A self-hosted recipe library, meal planner and shared grocery list for one household, with an AI kitchen assistant.
 
-Generate an Obscura token with `openssl rand -hex 32` and use it on both services.
+ChowChow is derived from [Norish](https://github.com/norish-recipes/norish) by Mike van Es and its contributors, forked at v0.28.0-beta and developed separately since. Like Norish it is licensed under the [GNU Affero General Public License v3.0](LICENSE): if you run a modified version as a network service, offer its source to the people who use it.
 
-```yaml
-services:
-  norish:
-    image: norishapp/norish:latest
-    container_name: norish-app
-    restart: always
-    ports:
-      - "3000:3000"
-    volumes:
-      - norish_data:/app/uploads
-    environment:
-      AUTH_URL: http://localhost:3000
-      DATABASE_URL: postgres://postgres:norish@db:5432/norish
-      OBSCURA_ENDPOINT: ws://obscura:9222
-      OBSCURA_CDP_TOKEN: <random-token> # openssl rand -hex 32, same value on obscura
-      VALKEY_URL: valkey://valkey:6379
-      UPLOADS_DIR: /app/uploads
+## What it adds to Norish
 
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          'node -e "require(''http'').get(''http://localhost:3000'' + (process.env.NEXT_PUBLIC_BASE_PATH || '''') + ''/api/v1/health/live'', r => process.exit(r.statusCode===200?0:1))"',
-        ]
-      interval: 1m
-      timeout: 15s
-      retries: 3
-      start_period: 1m
-    depends_on:
-      - db
-      - valkey
+- **Assistant tab:** a chat that suggests recipes from the library by description, by pantry or from photos, plans meals and keeps a household memory.
+- **Search at library scale:** pgvector embeddings and AI recipe profiles.
+- **Metric at import:** every recipe is converted with AI to the owner's measurement system right after import, measured the way local cooks measure (grams, EL/TL), with a background sweep for the backlog.
+- **Shopping lists:** all planned recipes combined into one list, merged with what is already on it and rounded to supermarket pack sizes.
+- **Pantry from photos**, generated pictures for image imports, and JSON-LD images first for URL imports.
 
-  db:
-    image: postgres:17-alpine
-    container_name: norish-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: norish
-      POSTGRES_DB: norish
-    volumes:
-      - db_data:/var/lib/postgresql/data
+Not included: Norish's mobile app, docs site, landing page and browser extension.
 
-  # Renders recipe pages for URL imports
-  obscura:
-    image: norishapp/obscura:0.2.7-norish.1
-    container_name: norish-obscura
-    restart: unless-stopped
-    environment:
-      OBSCURA_CDP_TOKEN: <random-token>
+## Run it
 
-  valkey:
-    image: valkey/valkey:9
-    container_name: norish-valkey
-    restart: unless-stopped
-    volumes:
-      - valkey_data:/data
+The image is `ghcr.io/icorv/chow-chow:<version>` (linux/amd64). It runs with PostgreSQL with pgvector (`pgvector/pgvector:pg18`), Valkey and Obscura; configure it with the environment variables in [.env.example](.env.example).
 
-volumes:
-  db_data:
-  norish_data:
-  valkey_data:
-```
+## Develop
 
-<p><a href="https://docs.norish.dev"><img src=".github/assets/readme/quickstart-foot.png" width="100%" align="top" alt="Reverse proxy, sign-in providers and AI are in the docs. Setup guide."></a></p>
+pnpm workspaces and Turborepo, Node 26. See [AGENTS.md](AGENTS.md) for the layout and [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture and the gates (`pnpm lint`, `pnpm typecheck`, `pnpm test:run`, `pnpm build`).
 
-<p><img src=".github/assets/readme/outro.png" width="100%" align="top" alt="Contributions welcome. If you don't have any programming skills, making issues is appreciated and helps make Norish a better app. Norish is free software under AGPL-3.0. Last but not least, our dog Nora."><a href="https://github.com/norish-recipes/Norish/blob/main/CONTRIBUTING.md"><img src=".github/assets/readme/link-contributing.png" width="50%" align="top" alt="Contributing guide"></a><a href="https://docs.norish.dev/development/setup"><img src=".github/assets/readme/link-dev-setup.png" width="50%" align="top" alt="Development setup"></a></p>
+## Release
 
-Hosting sponsored by [Simafri](https://www.simafri.com/en/managed-vps/) (managed VPS)
+Push a tag `v<version>` from `main`; `.github/workflows/image.yml` builds and pushes `ghcr.io/icorv/chow-chow:<version>` and `:latest`.

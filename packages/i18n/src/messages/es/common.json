@@ -90,7 +90,7 @@
     "chooseSlot": "Elige franja"
   },
   "connection": {
-    "connecting": "Conectando con Norish...",
+    "connecting": "Conectando con ChowChow...",
     "live": "Conectado",
     "offline": "Sin conexión",
     "openDetails": "Detalles de la conexión"
@@ -107,7 +107,7 @@
   },
   "errorPage": {
     "title": "Algo salió mal.",
-    "message": "Norish encontró un error en esta página.",
+    "message": "ChowChow encontró un error en esta página.",
     "retry": "Reintentar"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Conectado",
       "offline": "Sin conexión",
       "forced": "Sin conexión (forzado)",
-      "liveDescription": "Conectado a Norish. Los cambios se sincronizan a medida que los haces.",
-      "offlineDescription": "No se puede contactar con Norish. Se muestran datos en caché; los cambios se ponen en cola y se sincronizan cuando vuelvas a tener conexión.",
+      "liveDescription": "Conectado a ChowChow. Los cambios se sincronizan a medida que los haces.",
+      "offlineDescription": "No se puede contactar con ChowChow. Se muestran datos en caché; los cambios se ponen en cola y se sincronizan cuando vuelvas a tener conexión.",
       "forcedDescription": "El modo sin conexión está forzado para desarrollo. El servidor está accesible, pero se bloquean todas las solicitudes.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora también está sin conexión.",
     "body": "Esta página no está guardada para el modo sin conexión; las páginas visitadas recientemente siguen aquí.",
     "backOnlineTitle": "¡Nora encontró la conexión!",
-    "backOnlineBody": "Norish vuelve a estar disponible: intenta cargar esta página.",
+    "backOnlineBody": "ChowChow vuelve a estar disponible: intenta cargar esta página.",
     "retry": "Reintentar",
-    "home": "Abrir Norish"
+    "home": "Abrir ChowChow"
   },
   "queuedOffline": {
     "title": "Estás sin conexión",
-    "description": "En cola: Norish lo completará automáticamente cuando vuelvas a estar en línea."
+    "description": "En cola: ChowChow lo completará automáticamente cuando vuelvas a estar en línea."
   },
   "changedElsewhere": {
     "title": "No guardado: se cambió antes en otro lugar"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Almacenamiento no disponible",
-    "description": "Norish no pudo leer el llavero de este iPhone.",
+    "description": "ChowChow no pudo leer el llavero de este iPhone.",
     "badgeLabel": "Almacenamiento no disponible. Toca para repetir."
   },
   "aiKeyRejected": {

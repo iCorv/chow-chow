@@ -466,7 +466,7 @@
     "flaggedOnly": "표시된 항목만",
     "flagged": "표시됨",
     "flagReasons": {
-      "unknown": "Norish가 이것이 별도의 재료인지 확신하지 못했습니다.",
+      "unknown": "ChowChow가 이것이 별도의 재료인지 확신하지 못했습니다.",
       "unknown-food": "이 이름과 단어를 공유하는 알려진 재료가 없어 AI에 묻지 않았습니다.",
       "ai-unsure": "AI에 알려진 재료인지 물었지만 확신하지 못했습니다.",
       "food-gone": "AI가 연결한 재료가 이름이 합류하기 전에 병합되어 사라졌습니다.",
@@ -478,7 +478,7 @@
     "rename": "이름 바꾸기",
     "delete": "삭제",
     "deleteTitle": "{name}을(를) 삭제할까요?",
-    "deleteConfirm": "이 재료의 번역과 가족이 Norish에 알려준 내용이 함께 사라집니다.",
+    "deleteConfirm": "이 재료의 번역과 가족이 ChowChow에 알려준 내용이 함께 사라집니다.",
     "deleteTouches": {
       "recipeLines": "{count, plural, other {레시피 줄 #개는 텍스트를 유지하지만 이 재료와의 연결이 사라집니다}}",
       "groceries": "{count, plural, other {장보기 항목 #개는 텍스트를 유지하지만 이 재료와의 연결이 사라집니다}}",
@@ -512,7 +512,7 @@
     "spellingsCount": "표기 {count}개",
     "dataSources": {
       "title": "데이터 출처",
-      "notice": "재료 카탈로그는 <off>Open Food Facts</off>의 재료 분류 체계를 바탕으로 하며, 이는 <odbl>Open Database License (ODbL)</odbl>로 제공됩니다. Norish가 이를 바탕으로 만든 카탈로그도 같은 라이선스로 제공됩니다.",
+      "notice": "재료 카탈로그는 <off>Open Food Facts</off>의 재료 분류 체계를 바탕으로 하며, 이는 <odbl>Open Database License (ODbL)</odbl>로 제공됩니다. ChowChow가 이를 바탕으로 만든 카탈로그도 같은 라이선스로 제공됩니다.",
       "nutritionNotice": "100 g당 영양 정보는 <ciqual>CIQUAL 2025</ciqual> 및 CALNUT(ANSES), <usda>USDA FoodData Central</usda>, <cofid>CoFID</cofid>에서 가져오며, Open Food Facts가 각 재료에 부여한 코드로 연결됩니다. 가구의 수정 값은 그 가구의 값이며 데이터셋의 값이 아닙니다.",
       "download": "재료 카탈로그 다운로드 (JSON)",
       "downloadOffline": "온라인일 때 카탈로그를 내려받을 수 있습니다.",
@@ -533,12 +533,12 @@
         "cup": "컵당 {value} g",
         "hundredMl": "100 ml당 {value} g"
       },
-      "none": "Norish에는 아직 이 재료의 영양 정보가 없습니다. 수정해서 값을 넣어 주세요.",
+      "none": "ChowChow에는 아직 이 재료의 영양 정보가 없습니다. 수정해서 값을 넣어 주세요.",
       "noNumbers": "아직 100 g당 값이 없습니다.",
       "borrowed": "{name}에서: {source}",
       "source": {
         "code": "{food} · {dataset}",
-        "fix": "{food} · {dataset}, Norish가 선택",
+        "fix": "{food} · {dataset}, ChowChow가 선택",
         "name": "{food} · {dataset}, 이름으로 찾음",
         "householdFood": "{food} · {dataset}, 우리 가구가 선택",
         "household": "우리 가구의 자체 값",
@@ -577,7 +577,7 @@
       "removed": "데이터셋 값으로 돌아갔습니다",
       "errors": {
         "title": "수정을 저장하지 못했습니다",
-        "unknown-food": "그 식품은 더 이상 Norish에 없습니다.",
+        "unknown-food": "그 식품은 더 이상 ChowChow에 없습니다.",
         "empty": "세 가지 중 하나 이상을 수정하세요.",
         "not-found": "이 재료는 더 이상 없습니다.",
         "unknown": "문제가 발생했습니다. 다시 시도하세요."
@@ -593,7 +593,7 @@
       "summary": "100 g당 {value} kcal",
       "summaryNone": "아직 영양 정보 없음",
       "current": "현재 {value} · {source}",
-      "currentNone": "Norish에 아직 이 항목의 정보가 없습니다"
+      "currentNone": "ChowChow에 아직 이 항목의 정보가 없습니다"
     },
     "errors": {
       "title": "재료를 변경할 수 없습니다",
@@ -869,7 +869,7 @@
       "ingredientWords": {
         "title": "재료 단어",
         "subtitle": "언어별로 재료 이름을 읽는 데 쓰이는 단어",
-        "description": "Norish가 재료 이름을 맞출 때 건너뛰는 단어입니다. 예: “다진”, “큰”, “양파들”의 “들”."
+        "description": "ChowChow가 재료 이름을 맞출 때 건너뛰는 단어입니다. 예: “다진”, “큰”, “양파들”의 “들”."
       },
       "recurrence": {
         "title": "반복 패턴",
@@ -1107,7 +1107,7 @@
       "title": "페이지 렌더러",
       "description": "일반 요청으로 읽을 수 없는 페이지를 읽는 브라우저입니다. Obscura, Chromium 브라우저, 솔버 순서로 시도합니다.",
       "obscura": "Obscura",
-      "obscuraDescription": "Norish와 함께 제공되는 헤드리스 브라우저입니다.",
+      "obscuraDescription": "ChowChow와 함께 제공되는 헤드리스 브라우저입니다.",
       "obscuraEndpoint": "Obscura 엔드포인트",
       "cdpToken": "CDP 토큰",
       "cdpTokenDescription": "obscura 서비스와 같은 토큰입니다.",
@@ -1171,7 +1171,7 @@
         "groceryLinking": "장보기 연결",
         "groceryLinkingDescription": "상점이 제안한 상품을 정렬하고 확신하는 하나를 연결",
         "ingredientResolution": "재료 인식",
-        "ingredientResolutionDescription": "새 재료 이름이 Norish가 이미 아는 식품인지 판단",
+        "ingredientResolutionDescription": "새 재료 이름이 ChowChow가 이미 아는 식품인지 판단",
         "validateEnrichments": "보강 검증",
         "validateEnrichmentsDescription": "각 보강 실행의 결과를 저장하기 전에 검사"
       },

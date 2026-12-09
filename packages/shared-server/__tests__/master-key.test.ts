@@ -272,7 +272,7 @@ describe("the key file", () => {
 
     const refusal = readKeyFile();
 
-    await expect(refusal).rejects.toThrow(`${keyFilePath()} is not a Norish key file.`);
+    await expect(refusal).rejects.toThrow(`${keyFilePath()} is not a ChowChow key file.`);
     await expect(refusal).rejects.toThrow("The only way back is restoring MASTER_KEY");
     await expect(refusal).rejects.not.toThrow(/sekrit/);
   });
@@ -1373,7 +1373,7 @@ describe("which key boot opens", () => {
   describe("for a tool or script", () => {
     it("refuses a database no server has booted on, generating and writing nothing", async () => {
       await expect(openMasterKey()).rejects.toThrow(
-        "This database has no Master Key fingerprint yet. Start the Norish server on it once first."
+        "This database has no Master Key fingerprint yet. Start the ChowChow server on it once first."
       );
       expect(await readKeyFile()).toBeNull();
       expect(fingerprintWrites).toEqual([]);

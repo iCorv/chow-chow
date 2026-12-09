@@ -98,7 +98,7 @@
     "chooseSlot": "Vybrat jídlo dne"
   },
   "connection": {
-    "connecting": "Připojování k Norish…",
+    "connecting": "Připojování k ChowChow…",
     "live": "Připojeno",
     "offline": "Offline",
     "openDetails": "Podrobnosti o připojení"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Něco se pokazilo.",
-    "message": "Na této stránce došlo v Norish k chybě.",
+    "message": "Na této stránce došlo v ChowChow k chybě.",
     "retry": "Zkusit znovu"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Připojeno",
       "offline": "Offline",
       "forced": "Offline (vynuceno)",
-      "liveDescription": "Připojeno k Norish. Změny se průběžně synchronizují.",
-      "offlineDescription": "S Norish se nelze spojit. Zobrazují se uložená data. Změny se zařadí do fronty a odešlou po připojení.",
+      "liveDescription": "Připojeno k ChowChow. Změny se průběžně synchronizují.",
+      "offlineDescription": "S ChowChow se nelze spojit. Zobrazují se uložená data. Změny se zařadí do fronty a odešlou po připojení.",
       "forcedDescription": "Režim offline je vynucený kvůli vývoji. Server je dostupný, ale všechny požadavky jsou blokované.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora je taky offline.",
     "body": "Tato stránka není uložená pro práci offline. Nedávno navštívené stránky jsou stále k dispozici.",
     "backOnlineTitle": "Nora zase našla připojení!",
-    "backOnlineBody": "Norish je opět dosažitelný. Zkuste načíst tuto stránku.",
+    "backOnlineBody": "ChowChow je opět dosažitelný. Zkuste načíst tuto stránku.",
     "retry": "Zkusit znovu",
-    "home": "Otevřít Norish"
+    "home": "Otevřít ChowChow"
   },
   "queuedOffline": {
     "title": "Jste offline",
-    "description": "Zařazeno do fronty. Norish změnu dokončí automaticky po připojení."
+    "description": "Zařazeno do fronty. ChowChow změnu dokončí automaticky po připojení."
   },
   "changedElsewhere": {
     "title": "Neuloženo: mezitím došlo ke změně jinde"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Úložiště není dostupné",
-    "description": "Norish se nepodařilo přečíst klíčenku tohoto iPhonu.",
+    "description": "ChowChow se nepodařilo přečíst klíčenku tohoto iPhonu.",
     "badgeLabel": "Úložiště není dostupné. Klepnutím přehrajete znovu."
   },
   "aiKeyRejected": {

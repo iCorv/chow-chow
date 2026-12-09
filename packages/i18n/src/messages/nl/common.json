@@ -98,7 +98,7 @@
     "chooseSlot": "Kies tijdslot"
   },
   "connection": {
-    "connecting": "Verbinden met Norish...",
+    "connecting": "Verbinden met ChowChow...",
     "live": "Verbonden",
     "offline": "Offline",
     "openDetails": "Verbindingsdetails"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Er ging iets mis.",
-    "message": "Norish liep op deze pagina tegen een fout aan.",
+    "message": "ChowChow liep op deze pagina tegen een fout aan.",
     "retry": "Opnieuw proberen"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Verbonden",
       "offline": "Offline",
       "forced": "Offline (geforceerd)",
-      "liveDescription": "Verbonden met Norish. Wijzigingen worden meteen gesynchroniseerd.",
-      "offlineDescription": "Kan Norish niet bereiken. Opgeslagen gegevens worden getoond; wijzigingen komen in de wachtrij en worden gesynchroniseerd zodra je weer online bent.",
+      "liveDescription": "Verbonden met ChowChow. Wijzigingen worden meteen gesynchroniseerd.",
+      "offlineDescription": "Kan ChowChow niet bereiken. Opgeslagen gegevens worden getoond; wijzigingen komen in de wachtrij en worden gesynchroniseerd zodra je weer online bent.",
       "forcedDescription": "Offline is geforceerd voor ontwikkeling. De backend is bereikbaar, maar elk verzoek wordt geblokkeerd.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora is ook offline.",
     "body": "Deze pagina is niet offline opgeslagen — onlangs bezochte pagina's zijn er nog wel.",
     "backOnlineTitle": "Nora heeft de verbinding gevonden!",
-    "backOnlineBody": "Norish is weer bereikbaar — probeer deze pagina opnieuw te laden.",
+    "backOnlineBody": "ChowChow is weer bereikbaar — probeer deze pagina opnieuw te laden.",
     "retry": "Opnieuw proberen",
-    "home": "Norish openen"
+    "home": "ChowChow openen"
   },
   "queuedOffline": {
     "title": "Je bent offline",
-    "description": "In de wachtrij gezet — Norish maakt dit automatisch af zodra je weer online bent."
+    "description": "In de wachtrij gezet — ChowChow maakt dit automatisch af zodra je weer online bent."
   },
   "changedElsewhere": {
     "title": "Niet opgeslagen: het is eerst ergens anders gewijzigd"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Opslag niet beschikbaar",
-    "description": "Norish kon de sleutelhanger van deze iPhone niet lezen.",
+    "description": "ChowChow kon de sleutelhanger van deze iPhone niet lezen.",
     "badgeLabel": "Opslag niet beschikbaar. Tik om opnieuw af te spelen."
   },
   "aiKeyRejected": {

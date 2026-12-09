@@ -98,7 +98,7 @@
     "chooseSlot": "Vælg tidsrum"
   },
   "connection": {
-    "connecting": "Opretter forbindelse til Norish...",
+    "connecting": "Opretter forbindelse til ChowChow...",
     "live": "Forbundet",
     "offline": "Offline",
     "openDetails": "Forbindelsesdetaljer"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Noget gik galt.",
-    "message": "Norish stødte på en fejl på denne side.",
+    "message": "ChowChow stødte på en fejl på denne side.",
     "retry": "Prøv igen"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Forbundet",
       "offline": "Offline",
       "forced": "Offline (tvunget)",
-      "liveDescription": "Forbundet til Norish. Ændringer synkroniseres, mens du laver dem.",
-      "offlineDescription": "Kan ikke nå Norish. Viser cachelagrede data; ændringer sættes i kø og synkroniseres, når du er online igen.",
+      "liveDescription": "Forbundet til ChowChow. Ændringer synkroniseres, mens du laver dem.",
+      "offlineDescription": "Kan ikke nå ChowChow. Viser cachelagrede data; ændringer sættes i kø og synkroniseres, når du er online igen.",
       "forcedDescription": "Offline er tvunget til udvikling. Backenden kan nås, men alle forespørgsler blokeres.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora er også offline.",
     "body": "Denne side er ikke gemt til offline — sider, du har besøgt for nylig, er her stadig.",
     "backOnlineTitle": "Nora har fundet forbindelsen!",
-    "backOnlineBody": "Norish kan nås igen — prøv at indlæse denne side igen.",
+    "backOnlineBody": "ChowChow kan nås igen — prøv at indlæse denne side igen.",
     "retry": "Prøv igen",
-    "home": "Åbn Norish"
+    "home": "Åbn ChowChow"
   },
   "queuedOffline": {
     "title": "Du er offline",
-    "description": "Sat i kø — Norish fuldfører dette automatisk, når du er online igen."
+    "description": "Sat i kø — ChowChow fuldfører dette automatisk, når du er online igen."
   },
   "changedElsewhere": {
     "title": "Ikke gemt: det blev ændret et andet sted først"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Lager utilgængeligt",
-    "description": "Norish kunne ikke læse denne iPhones nøglering.",
+    "description": "ChowChow kunne ikke læse denne iPhones nøglering.",
     "badgeLabel": "Lager utilgængeligt. Tryk for at afspille igen."
   },
   "aiKeyRejected": {

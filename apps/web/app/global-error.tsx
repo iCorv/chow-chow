@@ -46,7 +46,7 @@ const ENGLISH: Loaded = {
   locale: "en",
   copy: {
     title: "Something went wrong.",
-    message: "Norish ran into an error on this page.",
+    message: "ChowChow ran into an error on this page.",
     retry: "Try again",
   },
 };

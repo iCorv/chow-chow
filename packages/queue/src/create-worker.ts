@@ -41,7 +41,7 @@ const log = createLogger("worker");
 const CANCELLED_BY_ADMINISTRATOR = "Cancelled by an administrator";
 
 /** The reason shutdown aborts the running jobs with. */
-const SHUTDOWN = "Norish is shutting down";
+const SHUTDOWN = "ChowChow is shutting down";
 
 interface StartedWorker {
   worker: Worker;

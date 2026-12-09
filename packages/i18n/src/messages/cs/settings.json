@@ -46,7 +46,7 @@
     },
     "allergies": {
       "title": "Alergie",
-      "description": "Přidejte své potravinové alergie. Při plánování jídel vás Norish upozorní na recepty s alergeny.",
+      "description": "Přidejte své potravinové alergie. Při plánování jídel vás ChowChow upozorní na recepty s alergeny.",
       "placeholder": "Zadejte alergeny (např. lepek, ořechy, mléčné výrobky)…"
     },
     "apiKeys": {
@@ -99,7 +99,7 @@
     "siteAuthTokens": {
       "title": "Přihlašovací údaje webů",
       "description": "Hlavičky a soubory cookie odesílané při importu z webů, které vyžadují přihlášení, například Instagram nebo Facebook.",
-      "accountsDescription": "Pokud máte na jednom webu více účtů, pojmenujte je. Při každém importu Norish náhodně vybere jeden z nich, aby všechny importy neprobíhaly přes tentýž účet. Token bez názvu účtu se odesílá při každém importu z dané domény.",
+      "accountsDescription": "Pokud máte na jednom webu více účtů, pojmenujte je. Při každém importu ChowChow náhodně vybere jeden z nich, aby všechny importy neprobíhaly přes tentýž účet. Token bez názvu účtu se odesílá při každém importu z dané domény.",
       "domain": "Doména",
       "domainPlaceholder": "např. instagram.com",
       "domainNotFull": "Zadejte celou doménu, např. instagram.com.",
@@ -140,7 +140,7 @@
     },
     "preferences": {
       "title": "Předvolby",
-      "description": "Přizpůsobte si Norish.",
+      "description": "Přizpůsobte si ChowChow.",
       "deviceKind": {
         "help": "Jak se ukládají preference",
         "phone": "Volby „{language}“, „{afterPlanning}“ a „{measurements}“ platí pro celý účet. Ostatní volby platí pro daný typ zařízení.",
@@ -466,8 +466,8 @@
     "flaggedOnly": "Pouze označené",
     "flagged": "Označeno",
     "flagReasons": {
-      "unknown": "Norish nedokázal určit, zda jde o samostatnou surovinu.",
-      "unknown-food": "Název nemá žádné společné slovo se známou surovinou, proto se Norish AI neptal.",
+      "unknown": "ChowChow nedokázal určit, zda jde o samostatnou surovinu.",
+      "unknown-food": "Název nemá žádné společné slovo se známou surovinou, proto se ChowChow AI neptal.",
       "ai-unsure": "AI nedokázala určit, zda jde o známou surovinu.",
       "food-gone": "Surovina, kterou AI vybrala, byla sloučena dříve, než se k ní název přiřadil.",
       "upgrade": "Není k dispozici žádná známá surovina pro porovnání.",
@@ -512,7 +512,7 @@
     "spellingsCount": "{count, plural, one {# varianta} few {# varianty} many {# varianty} other {# variant}}",
     "dataSources": {
       "title": "Zdroje údajů",
-      "notice": "Katalog Norish vychází z taxonomie surovin <off>Open Food Facts</off>, dostupné pod licencí <odbl>Open Database License (ODbL)</odbl>.",
+      "notice": "Katalog ChowChow vychází z taxonomie surovin <off>Open Food Facts</off>, dostupné pod licencí <odbl>Open Database License (ODbL)</odbl>.",
       "nutritionNotice": "Nutriční hodnoty na 100 g pocházejí z <ciqual>CIQUAL 2025</ciqual> a CALNUT (ANSES), <usda>USDA FoodData Central</usda> a <cofid>CoFID</cofid>. Propojují se pomocí kódů, které surovinám přiděluje Open Food Facts. Opravy domácnosti jsou vlastní hodnoty této domácnosti.",
       "download": "Stáhnout katalog surovin (JSON)",
       "downloadOffline": "Katalog si můžete stáhnout po připojení.",
@@ -533,12 +533,12 @@
         "cup": "{value} g na hrnek",
         "hundredMl": "{value} g na 100 ml"
       },
-      "none": "Norish zatím nemá nutriční hodnoty pro tuto surovinu.",
+      "none": "ChowChow zatím nemá nutriční hodnoty pro tuto surovinu.",
       "noNumbers": "Hodnoty na 100 g zatím nejsou k dispozici.",
       "borrowed": "{name}: {source}",
       "source": {
         "code": "{food} · {dataset}",
-        "fix": "{food} · {dataset}, vybraný Norish",
+        "fix": "{food} · {dataset}, vybraný ChowChow",
         "name": "{food} · {dataset}, odpovídající názvu",
         "householdFood": "{food} · {dataset}, volba domácnosti",
         "household": "Vlastní hodnoty domácnosti",
@@ -577,7 +577,7 @@
       "removed": "Obnoveny údaje z databází",
       "errors": {
         "title": "Nelze uložit korekci",
-        "unknown-food": "Tato potravina z databáze už v Norish není.",
+        "unknown-food": "Tato potravina z databáze už v ChowChow není.",
         "empty": "Opravte alespoň jednu ze tří hodnot.",
         "not-found": "Tato surovina už neexistuje.",
         "unknown": "Něco se pokazilo."
@@ -593,7 +593,7 @@
       "summary": "{value} kcal na 100 g",
       "summaryNone": "Zatím bez nutričních hodnot",
       "current": "{value} · {source}",
-      "currentNone": "Norish pro to zatím nic nemá"
+      "currentNone": "ChowChow pro to zatím nic nemá"
     },
     "errors": {
       "title": "Surovinu nelze změnit",
@@ -926,7 +926,7 @@
         "confirmMessage": "Úlohy AI se zařadí do fronty pro všechny recepty na serveru. Každý automaticky povolený typ doplní údaje tam, kde chybí.",
         "replaceExisting": "Přepsat stávající data",
         "replaceExistingDescription": "Přepočítá kategorie, nutriční hodnoty, původ a propojení surovin s kroky i u receptů, které tyto údaje mají. Štítky a upozornění na alergeny se pouze přidávají.",
-        "replaceWarning": "Tuto akci nelze vrátit. Přepíší se i ručně zadané údaje, včetně ručně propojených surovin. Norish neeviduje, které z těchto údajů vytvořila AI.",
+        "replaceWarning": "Tuto akci nelze vrátit. Přepíší se i ručně zadané údaje, včetně ručně propojených surovin. ChowChow neeviduje, které z těchto údajů vytvořila AI.",
         "costWarning": "U velkého množství receptů může zpracování trvat dlouho a u placeného poskytovatele AI spotřebovat značné množství kreditů.",
         "confirmButton": "Spustit",
         "confirmButtonReplace": "Nahradit",
@@ -1107,7 +1107,7 @@
       "title": "Vykreslování stránek",
       "description": "Prohlížeče pro stránky, které nelze přímo načíst. Nejdříve se zkusí Obscura, poté Chromium a nakonec nástroj pro zpracování ochranných stránek.",
       "obscura": "Obscura",
-      "obscuraDescription": "Prohlížeč bez grafického rozhraní dodávaný s Norish.",
+      "obscuraDescription": "Prohlížeč bez grafického rozhraní dodávaný s ChowChow.",
       "obscuraEndpoint": "Adresa služby Obscura",
       "cdpToken": "Token CDP",
       "cdpTokenDescription": "Použijte stejný token jako v konfiguraci Obscury.",
@@ -1171,7 +1171,7 @@
         "groceryLinking": "Propojení nákupních položek",
         "groceryLinkingDescription": "Seřadit produkty nabízené obchodem a propojit položku s produktem při dostatečné jistotě",
         "ingredientResolution": "Rozpoznávání surovin",
-        "ingredientResolutionDescription": "Určit, zda název označuje surovinu, kterou Norish už zná",
+        "ingredientResolutionDescription": "Určit, zda název označuje surovinu, kterou ChowChow už zná",
         "validateEnrichments": "Potvrdit obohacování",
         "validateEnrichmentsDescription": "Před uložením zkontrolovat tvrzení z každého kroku doplňování"
       },

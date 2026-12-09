@@ -98,7 +98,7 @@
     "chooseSlot": "Zeitfenster auswählen"
   },
   "connection": {
-    "connecting": "Verbindung zu Norish wird hergestellt...",
+    "connecting": "Verbindung zu ChowChow wird hergestellt...",
     "live": "Verbunden",
     "offline": "Offline",
     "openDetails": "Verbindungsdetails"
@@ -115,7 +115,7 @@
   },
   "errorPage": {
     "title": "Etwas ist schiefgelaufen.",
-    "message": "Norish ist auf dieser Seite auf einen Fehler gestoßen.",
+    "message": "ChowChow ist auf dieser Seite auf einen Fehler gestoßen.",
     "retry": "Erneut versuchen"
   },
   "import": {
@@ -240,8 +240,8 @@
       "live": "Verbunden",
       "offline": "Offline",
       "forced": "Offline (erzwungen)",
-      "liveDescription": "Mit Norish verbunden. Änderungen werden sofort synchronisiert.",
-      "offlineDescription": "Norish ist nicht erreichbar. Zwischengespeicherte Daten werden angezeigt; Änderungen werden vorgemerkt und synchronisiert, sobald du wieder online bist.",
+      "liveDescription": "Mit ChowChow verbunden. Änderungen werden sofort synchronisiert.",
+      "offlineDescription": "ChowChow ist nicht erreichbar. Zwischengespeicherte Daten werden angezeigt; Änderungen werden vorgemerkt und synchronisiert, sobald du wieder online bist.",
       "forcedDescription": "Der Offline-Modus ist für die Entwicklung erzwungen. Das Backend ist erreichbar, aber jede Anfrage wird blockiert.",
       "devBadge": "dev"
     },
@@ -290,13 +290,13 @@
     "title": "Nora ist auch offline.",
     "body": "Diese Seite ist nicht offline gespeichert — zuletzt besuchte Seiten sind weiterhin da.",
     "backOnlineTitle": "Nora hat die Verbindung gefunden!",
-    "backOnlineBody": "Norish ist wieder erreichbar — versuche, diese Seite neu zu laden.",
+    "backOnlineBody": "ChowChow ist wieder erreichbar — versuche, diese Seite neu zu laden.",
     "retry": "Erneut versuchen",
-    "home": "Norish öffnen"
+    "home": "ChowChow öffnen"
   },
   "queuedOffline": {
     "title": "Du bist offline",
-    "description": "In der Warteschlange — Norish schließt dies automatisch ab, sobald du wieder online bist."
+    "description": "In der Warteschlange — ChowChow schließt dies automatisch ab, sobald du wieder online bist."
   },
   "changedElsewhere": {
     "title": "Nicht gespeichert: Es wurde zuerst anderswo geändert"
@@ -306,7 +306,7 @@
   },
   "storageUnavailable": {
     "title": "Speicher nicht verfügbar",
-    "description": "Norish konnte den Schlüsselbund dieses iPhones nicht lesen.",
+    "description": "ChowChow konnte den Schlüsselbund dieses iPhones nicht lesen.",
     "badgeLabel": "Speicher nicht verfügbar. Tippe, um die Animation zu wiederholen."
   },
   "aiKeyRejected": {
