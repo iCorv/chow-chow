@@ -101,12 +101,6 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm run build
 
-      # The landing deploy runs this wrangler from the lockfile; a broken install
-      # shows here instead of on the next deploy.
-      - name: Wrangler
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm --filter @norish/landing exec wrangler --version
-
   # One Playwright worker per shard (see the E2E config): a worker is a whole
   # stack, and a second one on a 4-vCPU runner slows both into timing reds.
   # Shards split at file granularity while `fullyParallel` is off, so a

@@ -1,5 +1,5 @@
 {
-  "name": "norish",
+  "name": "chow-chow",
   "version": "0.28.0-beta",
   "private": true,
   "type": "module",
@@ -10,13 +10,11 @@
   "scripts": {
     "dev": "turbo watch dev --filter=@norish/web... --continue",
     "dev:tui": "turbo watch dev --ui=tui --filter=@norish/web... --continue",
-    "dev:mobile": "pnpm --filter @norish/mobile run start",
     "build:web": "pnpm --filter @norish/web run build:web",
     "build": "turbo run build",
-    "docs_update": "pnpm -C apps/docs run docs_update",
     "db:push": "pnpm --filter @norish/db exec drizzle-kit push --config ./src/drizzle.config.ts",
     "db:generate": "pnpm --filter @norish/db exec drizzle-kit generate --config ./src/drizzle.config.ts",
-    "docker:build": "docker build -f docker/Dockerfile -t norish:local .",
+    "docker:build": "docker build -f docker/Dockerfile -t chow-chow:local .",
     "docker:up": "docker compose -f docker/compose.base.yaml -f docker/compose.local.yaml up -d",
     "docker:down": "docker compose -f docker/compose.base.yaml -f docker/compose.local.yaml down",
     "start": "pnpm --filter @norish/web run start",
@@ -28,7 +26,7 @@
     "typecheck": "turbo run typecheck",
     "format": "turbo run format -- --write",
     "format:check": "turbo run format",
-    "deps:cycles": "pnpm -r --filter './packages/*' --filter @norish/web --filter @norish/mobile exec madge --circular --extensions ts,tsx --exclude dist/ --ts-config tsconfig.json . && turbo boundaries",
+    "deps:cycles": "pnpm -r --filter './packages/*' --filter @norish/web exec madge --circular --extensions ts,tsx --exclude dist/ --ts-config tsconfig.json . && turbo boundaries",
     "version:sync": "pnpm version $(git branch --show-current | sed s#^rc/##) -r --no-git-checks --allow-same-version"
   },
   "devDependencies": {

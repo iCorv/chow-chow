@@ -1,13 +1,23 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "test": {
-      "env": ["DATABASE_URL", "MASTER_KEY", "AUTH_URL"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/docs/docs/reference/openapi.json"]
+      "env": [
+        "DATABASE_URL",
+        "MASTER_KEY",
+        "AUTH_URL"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$"
+      ]
     },
     "build": {
-      "dependsOn": ["topo"]
+      "dependsOn": [
+        "topo"
+      ]
     }
   }
 }

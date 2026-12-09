@@ -3,7 +3,7 @@ description: "Common setup steps for Actions"
 
 inputs:
   install-filter:
-    description: "Optional pnpm --filter selector to scope the install (e.g. '@norish/landing...'). Empty installs the whole workspace."
+    description: "Optional pnpm --filter selector to scope the install (e.g. '@norish/web...'). Empty installs the whole workspace."
     required: false
     default: ""
 

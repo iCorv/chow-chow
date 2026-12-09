@@ -1,7 +1,7 @@
 import { BASE_PATH, stripBasePath } from "./base-path";
 import { deviceKindFromUserAgent } from "./device-kind";
 
-/** The app's link scheme and Android package, as `apps/mobile/app.json` sets them. */
+/** The link scheme and Android package of upstream Norish's mobile app, which can still connect to this server. */
 const APP_SCHEME = "norish";
 const ANDROID_PACKAGE = "dev.norish.app";
 

@@ -1,7 +1,5 @@
 packages:
   - apps/*
-  - "!apps/quick-import-extension"
-  - "!apps/docs"
   - packages/*
   - tooling/*
 
@@ -33,7 +31,7 @@ catalog:
   drizzle-orm: 0.45.4
   eslint: 10.15.0
   # The compiler the build runs and the one the lint plugin bundles move together, or lint misses
-  # the build's skips: 7.0.1 bundles 1.0.0, 7.1 a newer one. Expo's preset takes it by override.
+  # the build's skips: 7.0.1 bundles 1.0.0, 7.1 a newer one.
   babel-plugin-react-compiler: 1.0.0
   eslint-plugin-react-hooks: 7.0.1
   fuse.js: ^7.5.0
@@ -87,17 +85,12 @@ overrides:
   "@trpc/client": "catalog:"
   "@trpc/server": "catalog:"
   "@trpc/tanstack-react-query": "catalog:"
-  # The catalog's compiler for babel-preset-expo too, so mobile builds with the one lint bundles.
-  babel-plugin-react-compiler: "catalog:"
   # One zod across the workspaces, zod-openapi, trpc-to-openapi and better-auth:
   # a second copy breaks declaration emit with TS2742 errors naming
   # @norish/shared/node_modules/zod.
   zod: "catalog:"
   # Patched versions for Dependabot alerts the latest upstream still pins below:
-  # @bacons/apple-targets 5 > @bacons/xcode > @expo/plist 0.0.18 (xmldom ~0.7, uuid ^8),
   # drizzle-kit 0.31 > @esbuild-kit (esbuild 0.18).
-  "@expo/plist@0.0.18>@xmldom/xmldom": ^0.8.15
-  "@bacons/xcode>uuid": ^11.1.1
   "@esbuild-kit/core-utils>esbuild": ^0.25.0
 
 peerDependencyRules:
@@ -111,8 +104,3 @@ auditConfig:
     # @next/eslint-plugin-next reaches it (fast-glob > micromatch), with the
     # repo's own glob patterns; nothing that ships or runs a request loads it.
     - GHSA-vfj7-8cjw-p6xm
-
-patchedDependencies:
-  # Mobile Search: the search tab's x lowers the keyboard and stays on Search, instead of returning to the
-  # previous tab (UIKit's cancel). Re-make it with `pnpm patch` on a version bump, or drop it once react-native-screens offers this.
-  react-native-screens@4.30.1: patches/react-native-screens@4.30.1.patch
