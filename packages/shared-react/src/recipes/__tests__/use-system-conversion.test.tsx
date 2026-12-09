@@ -408,14 +408,12 @@ describe("useAutoConversion", () => {
     await vi.waitFor(() => expect(conversion).toMatchObject({ target: "us", withAI: false }));
   });
 
-  it("writes a missing copy with AI, and switches to one already there", () => {
+  it("leaves a missing AI copy to the server, and switches to one already there", () => {
     mocks.measurementSystem = "usWithAI";
     mocks.isAIEnabled = true;
 
-    expect(renderOn(() => useAutoConversion()).page().conversion).toMatchObject({
-      target: "us",
-      withAI: true,
-    });
+    // The server writes it after import or in its background sweep, never an open page.
+    expect(renderOn(() => useAutoConversion()).page().conversion).toBeNull();
     expect(
       renderOn(() => useAutoConversion(), metricRecipe(["metric", "us"])).page().conversion
     ).toMatchObject({ target: "us", withAI: false });

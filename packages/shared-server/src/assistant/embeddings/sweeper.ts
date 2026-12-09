@@ -49,7 +49,8 @@ export async function sweepRecipeEmbeddings(max = MAX_PER_SWEEP): Promise<SweepR
         coalesce((SELECT array_agg(t."name" ORDER BY rt."order") FROM "recipe_tags" rt
           JOIN "tags" t ON t."id" = rt."tag_id" WHERE rt."recipe_id" = r."id"), '{}') AS "tags",
         coalesce((SELECT array_agg(i."name" ORDER BY i."order") FROM "recipe_ingredients" i
-          WHERE i."recipe_id" = r."id"), '{}') AS "ingredients",
+          WHERE i."recipe_id" = r."id"
+          AND i."system_used" = coalesce(r."original_system", r."system_used")), '{}') AS "ingredients",
         d."refreshed_at"::text AS "refreshed_at",
         e."source_hash", p."text" AS "profile", p."source_hash" AS "profile_hash"
       FROM "recipe_search_documents" d

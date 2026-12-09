@@ -7,6 +7,7 @@
  */
 import { TRPCError } from "@trpc/server";
 
+import type { ShoppingNeed } from "@norish/shared-server/assistant/shopping/plan";
 import type {
   AssistantArea,
   AssistantRemoval,
@@ -16,19 +17,29 @@ import type {
   PlanSlot,
   ShoppingLine,
 } from "@norish/shared-server/assistant/types";
-import type { GroceryDto } from "@norish/shared/contracts";
+import type { FullRecipeDTO, GroceryDto, MeasurementSystem } from "@norish/shared/contracts";
 import type { GroceryIngredient } from "@norish/shared/lib/grocery-lines";
 import { getGroceriesByIds } from "@norish/db/repositories/groceries";
+import { findLocaleNames } from "@norish/db/repositories/ingredient-aliases";
 import { listPantryIngredientsByHousehold } from "@norish/db/repositories/pantry";
 import {
   getPlannedItemWithRecipeById,
   ownPlannedItemExists,
 } from "@norish/db/repositories/planned-items";
+import { getUserPreferences } from "@norish/db/repositories/users";
+import { backgroundModel } from "@norish/shared-server/assistant/background-model";
+import {
+  combineNeeds,
+  packShoppingLines,
+  lineName as shoppingLineName,
+} from "@norish/shared-server/assistant/shopping/plan";
 import { lineReadingsOf } from "@norish/shared-server/ingredients/line-readings";
 import { trpcLogger as log } from "@norish/shared-server/logger";
+import { convertRecipeMeasurements } from "@norish/shared-server/recipes/measurement-conversion";
 import { isGroceryIngredient } from "@norish/shared/lib/grocery-lines";
 import { foodsToBuy, linesAsRead } from "@norish/shared/lib/line-foods";
 import { pantryIngredientFor } from "@norish/shared/lib/pantry";
+import { measurementSystemTarget } from "@norish/shared/lib/user-preferences";
 
 import type { Context } from "../../context";
 import type { AuthedProcedureContext } from "../../middleware";
@@ -55,7 +66,7 @@ export type MemberActions = Pick<
   | "addToPantry"
   | "listShoppingList"
   | "addToShoppingList"
-  | "addRecipeToShoppingList"
+  | "addRecipesToShoppingList"
   | "editShoppingLine"
   | "setShoppingLinesDone"
   | "proposeRemovals"
@@ -135,6 +146,46 @@ function linesOfSystem<T extends { systemUsed: string }>(lines: T[], system: str
   }
 
   return [];
+}
+
+/**
+ * A recipe's lines in the member's measurement system: its stored copy in that system, else its
+ * own lines converted on the spot without AI (nothing is written; the background conversion
+ * stores the real copy).
+ */
+async function linesInSystem(
+  recipe: FullRecipeDTO,
+  target: MeasurementSystem,
+  householdId: string
+): Promise<GroceryIngredient[]> {
+  const all = recipe.recipeIngredients as unknown as GroceryIngredient[];
+  const stored = all.filter((line) => line.systemUsed === target);
+
+  if (stored.length) return stored;
+  const original = recipe.originalSystem ?? recipe.systemUsed;
+  const own = linesOfSystem(all, original);
+
+  if (!own.length || original === target) return own;
+  const converted = await convertRecipeMeasurements(
+    {
+      recipeIngredients: recipe.recipeIngredients.filter((line) => line.systemUsed === original),
+      steps: [],
+    },
+    target,
+    { householdId }
+  ).catch(() => null);
+
+  if (!converted) return own;
+  const byOrder = new Map(converted.ingredients.map((line) => [line.order, line]));
+
+  // Same lines, same ids and foods: only the amount and unit change.
+  return own.map((line) => {
+    const into = byOrder.get(line.order);
+
+    return into
+      ? { ...line, amount: into.amount, amountMax: into.amountMax, unit: into.unit }
+      : line;
+  });
 }
 
 function daysBetween(from: string, to: string): number {
@@ -270,65 +321,125 @@ export function memberActions(ctx: AuthedProcedureContext): MemberActions {
       }
     },
 
-    async addRecipeToShoppingList({ recipeId, servings, includePantryFoods }) {
-      const recipe = await findRecipeForViewer({ householdId }, recipeId).catch(() => null);
-
-      if (!recipe) return { ok: false, error: "No such recipe" };
-      const own = linesOfSystem(
-        recipe.recipeIngredients as unknown as GroceryIngredient[],
-        recipe.systemUsed
-      ).filter((line) => isGroceryIngredient(line));
-      const readings = await lineReadingsOf(householdId, { of: "recipes", ids: [recipe.id] });
-      const from = recipe.servings && recipe.servings > 0 ? recipe.servings : 1;
-      const to = servings && servings > 0 ? servings : from;
+    async addRecipesToShoppingList({ recipes: wanted, includePantryFoods }) {
+      const preferences = await getUserPreferences(ctx.user.id);
+      const target =
+        measurementSystemTarget(preferences.measurementSystem ?? "off")?.system ?? "metric";
+      const language = (preferences.locale ?? "de").split("-")[0] || "de";
       const pantry = includePantryFoods ? [] : await listPantryIngredientsByHousehold(householdId);
-      const toBuy: Array<{
-        name: string;
-        amount: number | null;
-        unit: string | null;
-        lineId: string;
-        foodId: string | null;
-      }> = [];
-      const inPantry: string[] = [];
+      const needs: Array<Omit<ShoppingNeed, "foodName">> = [];
+      const inPantry = new Set<string>();
+      const missing: string[] = [];
+      const names: string[] = [];
 
-      for (const food of foodsToBuy(linesAsRead(own, readings))) {
-        if (pantry.length && pantryIngredientFor(pantry, food)) {
-          inPantry.push(food.ingredientName);
+      for (const { recipeId, servings } of wanted) {
+        const recipe = await findRecipeForViewer({ householdId }, recipeId).catch(() => null);
+
+        if (!recipe) {
+          missing.push(recipeId);
           continue;
         }
-        // A range buys its upper amount, so there is enough, as the recipe page does.
-        const raw = (food as { amountMax?: number | null }).amountMax ?? food.amount;
-        const base = raw === null || raw === undefined ? NaN : Number(raw);
-        const amount = Number.isFinite(base)
-          ? base > 0
-            ? Math.round((base / from) * to * 10000) / 10000
-            : base
-          : null;
+        names.push(recipe.name);
+        const lines = (await linesInSystem(recipe, target, householdId)).filter((line) =>
+          isGroceryIngredient(line)
+        );
+        const readings = await lineReadingsOf(householdId, { of: "recipes", ids: [recipe.id] });
+        const from = recipe.servings && recipe.servings > 0 ? recipe.servings : 1;
+        const to = servings && servings > 0 ? servings : from;
 
-        toBuy.push({
-          name: food.ingredientName,
-          amount,
-          unit: food.unit ?? null,
-          lineId: food.lineId,
-          foodId: food.ingredientId ?? null,
-        });
+        for (const food of foodsToBuy(linesAsRead(lines, readings))) {
+          if (pantry.length && pantryIngredientFor(pantry, food)) {
+            inPantry.add(food.ingredientName);
+            continue;
+          }
+          // A range buys its upper amount, so there is enough, as the recipe page does.
+          const raw = (food as { amountMax?: number | null }).amountMax ?? food.amount;
+          const base = raw === null || raw === undefined ? NaN : Number(raw);
+
+          needs.push({
+            foodId: food.ingredientId ?? null,
+            lineName: food.ingredientName,
+            amount: Number.isFinite(base) && base > 0 ? (base / from) * to : null,
+            unit: food.unit ?? null,
+            recipe: recipe.name,
+          });
+        }
       }
 
-      if (!toBuy.length) return { ok: true, recipe: recipe.name, added: [], inPantry };
-      try {
-        await call().groceries.create(
-          toBuy.map((line) => ({
-            id: crypto.randomUUID(),
-            name: line.name,
-            amount: line.amount,
-            unit: line.unit,
-            isDone: false,
-            recipeIngredientId: line.lineId,
-            lineFoodId: line.foodId,
-          }))
-        );
+      if (!names.length) return { ok: false, error: "None of those recipes is in the library" };
+      const localeNames = await findLocaleNames(
+        householdId,
+        needs.flatMap((need) => need.foodId ?? [])
+      );
+      const combined = combineNeeds(
+        needs.map((need) => {
+          const spelled = need.foodId ? localeNames.get(need.foodId) : undefined;
 
-        return { ok: true, recipe: recipe.name, added: toBuy.map(lineText), inPantry };
+          return { ...need, foodName: spelled?.[language] ?? null };
+        })
+      );
+      const open = (await call().groceries.list()).groceries
+        .filter((grocery) => !grocery.isDone)
+        .slice(0, MAX_LINES)
+        .map((grocery) => ({ id: grocery.id, text: lineText(grocery) }));
+      const packed = await packShoppingLines(await backgroundModel(), combined, open, language);
+      const added: string[] = [];
+      const merged: string[] = [];
+
+      try {
+        const fresh = packed.filter((line) => !line.mergeInto);
+
+        if (fresh.length) {
+          await call().groceries.create(
+            fresh.map((line) => ({
+              id: crypto.randomUUID(),
+              name: shoppingLineName(line),
+              amount: line.amount,
+              unit: line.unit,
+              isDone: false,
+            }))
+          );
+          added.push(...fresh.map((line) => lineText({ ...line, name: shoppingLineName(line) })));
+        }
+        const intoOpen = packed.filter((line) => line.mergeInto);
+        const current = await ownGroceries(intoOpen.map((line) => line.mergeInto!));
+
+        for (const line of intoOpen) {
+          const grocery = current.find((candidate) => candidate.id === line.mergeInto);
+          const text = lineText({ ...line, name: shoppingLineName(line) });
+          const result = grocery
+            ? await call().groceries.update({
+                groceryId: grocery.id,
+                raw: text,
+                version: grocery.version,
+              })
+            : null;
+
+          if (result && !result.stale) {
+            merged.push(text);
+          } else {
+            // The line went meanwhile: the food goes on as a line of its own.
+            await call().groceries.create([
+              {
+                id: crypto.randomUUID(),
+                name: shoppingLineName(line),
+                amount: line.amount,
+                unit: line.unit,
+                isDone: false,
+              },
+            ]);
+            added.push(text);
+          }
+        }
+
+        return {
+          ok: true,
+          recipes: names,
+          added,
+          merged,
+          inPantry: [...inPantry],
+          ...(missing.length ? { notFound: missing } : {}),
+        };
       } catch (err) {
         return failure(err);
       }

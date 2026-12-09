@@ -10,6 +10,7 @@
 
 import type { RealtimeEventEnvelope } from "@norish/shared/contracts/realtime/envelope";
 import { enrichRecipe } from "@norish/queue/enrichment/coordinator";
+import { convertBeforeEnrichment } from "@norish/shared-server/assistant/measurements/sweeper";
 import { createLogger } from "@norish/shared-server/logger";
 import { getRealtimeHub } from "@norish/shared-server/realtime/hub";
 import { recipeEnrichment } from "@norish/shared-server/realtime/recipe-enrichment";
@@ -70,6 +71,8 @@ async function handleRecipeBecameUsable(envelope: RealtimeEventEnvelope): Promis
   const payload = parsed.data;
 
   try {
+    // The household's measurement system first: enrichment then reads the lines members will.
+    await convertBeforeEnrichment(payload.recipeId);
     const results = await enrichRecipe(
       {
         recipeId: payload.recipeId,

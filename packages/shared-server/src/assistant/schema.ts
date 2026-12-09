@@ -3,7 +3,7 @@
  * own migrations (`./migrations`, journal table `drizzle.__assistant_migrations`),
  * so merging upstream Norish never touches them.
  */
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { households, recipes, users } from "@norish/db/schema";
 
@@ -65,4 +65,20 @@ export const assistantRecipeDescriptions = pgTable("assistant_recipe_description
   description: text("description").notNull(),
   model: text("model").notNull(),
   writtenAt: timestamp("written_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Each recipe the Assistant converted to its owner's measurement system, or gave up on: one
+ * row per recipe, so a member who switches a recipe back keeps it that way.
+ */
+export const assistantRecipeConversions = pgTable("assistant_recipe_conversions", {
+  recipeId: uuid("recipe_id")
+    .primaryKey()
+    .references(() => recipes.id, { onDelete: "cascade" }),
+  target: text("target").notNull(),
+  /** done | failed */
+  status: text("status").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  error: text("error"),
+  convertedAt: timestamp("converted_at", { withTimezone: true }).notNull().defaultNow(),
 });

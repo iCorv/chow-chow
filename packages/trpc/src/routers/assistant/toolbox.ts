@@ -227,12 +227,14 @@ export function recipeTools(member: Member): RecipeTools {
         categories: recipe.categories,
         profile: profiles.get(recipe.id) ?? null,
         servings: recipe.servings ?? 1,
+        // The active system's lines only: a converted recipe also stores its original ones.
         ingredients: recipe.recipeIngredients
+          .filter((line) => line.systemUsed === recipe.systemUsed)
           .slice(0, 40)
           .map((line) =>
             [line.amount ?? "", line.unit ?? "", line.ingredientName].filter(Boolean).join(" ")
           ),
-        stepCount: recipe.steps.length,
+        stepCount: recipe.steps.filter((step) => step.systemUsed === recipe.systemUsed).length,
       };
     },
 

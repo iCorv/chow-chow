@@ -32,6 +32,9 @@ const hub = vi.hoisted(() => {
 });
 
 vi.mock("@norish/queue/enrichment/coordinator", () => ({ enrichRecipe }));
+vi.mock("@norish/shared-server/assistant/measurements/sweeper", () => ({
+  convertBeforeEnrichment: vi.fn(async () => undefined),
+}));
 
 vi.mock("@norish/shared-server/realtime/hub", () => ({ getRealtimeHub: () => hub }));
 

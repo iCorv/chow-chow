@@ -164,7 +164,11 @@ export function useAutoConversion() {
 
     const hasCopy = recipe.recipeIngredients.some((line) => line.systemUsed === target.system);
 
-    startConversion({ target: target.system, withAI: target.withAI && isAIEnabled && !hasCopy });
+    // AI conversion is the server's, right after import or in its background sweep, never an
+    // open page's: opening switches to a copy already written, or converts without AI.
+    if (target.withAI && isAIEnabled && !hasCopy) return;
+
+    startConversion({ target: target.system, withAI: false });
   }, [
     recipe,
     choice,

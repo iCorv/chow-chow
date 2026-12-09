@@ -139,11 +139,22 @@ export interface AssistantToolbox {
     items: ReadonlyArray<{ name: string; amount?: number | null; unit?: string | null }>
   ): Promise<ActionResult<{ added: string[] }>>;
   /** The recipe's foods at `servings`, leaving out those the pantry holds unless asked. */
-  addRecipeToShoppingList(input: {
-    recipeId: string;
-    servings?: number;
+  /**
+   * Several recipes' ingredients at once: each food once, in the member's measurement system,
+   * rounded up to what a shop sells, and folded into a line already on the list.
+   */
+  addRecipesToShoppingList(input: {
+    recipes: ReadonlyArray<{ recipeId: string; servings?: number }>;
     includePantryFoods?: boolean;
-  }): Promise<ActionResult<{ recipe: string; added: string[]; inPantry: string[] }>>;
+  }): Promise<
+    ActionResult<{
+      recipes: string[];
+      added: string[];
+      merged: string[];
+      inPantry: string[];
+      notFound?: string[];
+    }>
+  >;
   editShoppingLine(id: string, text: string): Promise<ActionResult<{ line: string }>>;
   setShoppingLinesDone(
     ids: readonly string[],

@@ -122,9 +122,11 @@ export async function sweepRecipeProfiles(max = MAX_PER_SWEEP): Promise<ProfileS
       coalesce((SELECT array_agg(t."name" ORDER BY rt."order") FROM "recipe_tags" rt
         JOIN "tags" t ON t."id" = rt."tag_id" WHERE rt."recipe_id" = r."id"), '{}') AS "tags",
       coalesce((SELECT array_agg(i."name" ORDER BY i."order") FROM "recipe_ingredients" i
-        WHERE i."recipe_id" = r."id"), '{}') AS "ingredients",
+        WHERE i."recipe_id" = r."id"
+        AND i."system_used" = coalesce(r."original_system", r."system_used")), '{}') AS "ingredients",
       coalesce((SELECT array_agg(s."step" ORDER BY s."order") FROM "steps" s
-        WHERE s."recipe_id" = r."id"), '{}') AS "steps",
+        WHERE s."recipe_id" = r."id"
+        AND s."system_used" = coalesce(r."original_system", r."system_used")), '{}') AS "steps",
       d."refreshed_at"::text AS "refreshed_at",
       p."source_hash"
     FROM "recipe_search_documents" d

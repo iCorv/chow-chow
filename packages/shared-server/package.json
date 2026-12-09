@@ -16,6 +16,7 @@
     "./media/generated-image": "./src/media/generated-image.ts",
     "./media/ingredient-icon": "./src/media/ingredient-icon.ts",
     "./recipes/measurement-conversion": "./src/recipes/measurement-conversion.ts",
+    "./recipes/convert-stored": "./src/recipes/convert-stored.ts",
     "./recipes/randomizer": "./src/recipes/randomizer.ts",
     "./recipes/imported-tags": "./src/recipes/imported-tags.ts",
     "./recipes/imported-recipe": "./src/recipes/imported-recipe.ts",

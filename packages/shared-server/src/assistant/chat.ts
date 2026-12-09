@@ -234,7 +234,7 @@ export async function runAssistantTurn(input: AssistantTurnInput): Promise<Assis
     }),
     addToShoppingList: tool({
       description:
-        "Add items to the shopping list. A food already on it is merged into its line. For all of one recipe's ingredients use addRecipeToShoppingList instead.",
+        "Add items to the shopping list. A food already on it is merged into its line. For recipes' ingredients use addRecipesToShoppingList instead.",
       inputSchema: z.object({
         items: z
           .array(
@@ -255,18 +255,23 @@ export async function runAssistantTurn(input: AssistantTurnInput): Promise<Assis
         return result;
       },
     }),
-    addRecipeToShoppingList: tool({
+    addRecipesToShoppingList: tool({
       description:
-        "Put one library recipe's ingredients on the shopping list, scaled to `servings` (default: the recipe's own). Foods the Pantry holds are left off unless includePantryFoods; the answer names them.",
+        "Put the ingredients of one or more library recipes on the shopping list in one call: every recipe of the plan together, so a food several recipes use becomes one line. Amounts are scaled to each recipe's `servings` (default: its own), converted to the member's units and rounded up to shop sizes; a food already on the list is folded into its line. Foods the Pantry holds are left off unless includePantryFoods; the answer names them.",
       inputSchema: z.object({
-        recipeId: id,
-        servings: z.number().int().min(1).max(100).optional(),
+        recipes: z
+          .array(z.object({ recipeId: id, servings: z.number().int().min(1).max(100).optional() }))
+          .min(1)
+          .max(21),
         includePantryFoods: z.boolean().optional(),
       }),
       execute: async (input) => {
-        const result = await toolbox.addRecipeToShoppingList(input);
+        const result = await toolbox.addRecipesToShoppingList(input);
 
-        if (result.ok) changed("shopping", "added", result.added);
+        if (result.ok) {
+          changed("shopping", "added", result.added);
+          if (result.merged.length) changed("shopping", "edited", result.merged);
+        }
 
         return result;
       },
