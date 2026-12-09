@@ -11,6 +11,29 @@ import { lineHousehold, withResolvedIngredients } from "../ingredients/recipe-li
 import { writeResolved } from "../ingredients/resolver";
 import { convertRecipeMeasurements } from "./measurement-conversion";
 
+/**
+ * Writes run a few at a time. Each holds a pooled connection for its transaction and needs
+ * another for reads outside it, so as many concurrent writes as the pool has connections wait
+ * on each other for good; the model requests before them run as wide as the caller likes.
+ */
+const MAX_CONCURRENT_WRITES = 2;
+let writing = 0;
+const waiting: Array<() => void> = [];
+
+async function fewWritesAtATime<T>(write: () => Promise<T>): Promise<T> {
+  // A finishing write hands its slot straight to the next waiting one.
+  if (writing >= MAX_CONCURRENT_WRITES) await new Promise<void>((resolve) => waiting.push(resolve));
+  else writing++;
+  try {
+    return await write();
+  } finally {
+    const next = waiting.shift();
+
+    if (next) next();
+    else writing--;
+  }
+}
+
 export type StoredConversionOutcome =
   /** A new copy was written and is now the recipe's active system. */
   | { status: "converted" }
@@ -90,21 +113,23 @@ export async function convertStoredRecipe(
     systemUsed: target,
   }));
 
-  const result = await writeResolved(
-    async () =>
-      withResolvedIngredients(
-        { recipeIngredients: ingredients },
-        { userId, householdId: await lineHousehold(userId, recipe.id) }
-      ),
-    (resolved) =>
-      writeConvertedCopy(
-        recipe.id,
-        { from: original, to: target },
-        version,
-        steps,
-        resolved.recipeIngredients,
-        resolved.ingredientResolutions
-      )
+  const result = await fewWritesAtATime(() =>
+    writeResolved(
+      async () =>
+        withResolvedIngredients(
+          { recipeIngredients: ingredients },
+          { userId, householdId: await lineHousehold(userId, recipe.id) }
+        ),
+      (resolved) =>
+        writeConvertedCopy(
+          recipe.id,
+          { from: original, to: target },
+          version,
+          steps,
+          resolved.recipeIngredients,
+          resolved.ingredientResolutions
+        )
+    )
   );
 
   return result.stale ? { status: "stale" } : { status: "converted" };

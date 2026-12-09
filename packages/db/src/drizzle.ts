@@ -12,10 +12,18 @@ const { Pool } = pg;
 let _pool: pg.Pool | null = null;
 let _db: NodePgDatabase<typeof schema> | null = null;
 
+function poolMax(): number {
+  const value = Number(process.env.DATABASE_POOL_MAX);
+
+  return Number.isInteger(value) && value > 0 ? value : 10;
+}
+
 function getDb(): NodePgDatabase<typeof schema> {
   if (!_db) {
     _pool = new Pool({
       connectionString: SERVER_CONFIG.DATABASE_URL,
+      // pg's default is 10; a busy server (bulk imports, background conversions) may want more.
+      max: poolMax(),
     });
     _db = drizzle(_pool, { schema });
   }
