@@ -78,10 +78,11 @@ function toolbox(): AssistantToolbox {
     addToPantry: vi.fn(async (names: readonly string[]) => ({ added: [...names], failed: [] })),
     listShoppingList: vi.fn(async () => []),
     addToShoppingList: vi.fn(async () => ({ ok: true as const, added: ["1 l Milch"] })),
-    addRecipeToShoppingList: vi.fn(async () => ({
+    addRecipesToShoppingList: vi.fn(async () => ({
       ok: true as const,
-      recipe: "Spargelsalat",
+      recipes: ["Spargelsalat"],
       added: ["500 gram Spargel"],
+      merged: ["1 Bund Petersilie"],
       inPantry: ["Ei"],
     })),
     editShoppingLine: vi.fn(async () => ({ ok: true as const, line: "2 l Milch" })),
@@ -152,7 +153,9 @@ describe("runAssistantTurn", () => {
           { date: "2027-03-03", slot: "Dinner", note: "Essen gehen" },
         ],
       });
-      await run(tools, "addRecipeToShoppingList", { recipeId: "r-salad", servings: 4 });
+      await run(tools, "addRecipesToShoppingList", {
+        recipes: [{ recipeId: "r-salad", servings: 4 }],
+      });
       await run(tools, "addToPantry", { names: ["Reis"] });
       await run(tools, "proposeRemoval", { area: "shopping", ids: ["g-1", "foreign"] });
       await run(tools, "proposeRemoval", { area: "shopping", ids: ["g-1"] });
@@ -172,13 +175,16 @@ describe("runAssistantTurn", () => {
       { area: "plan", action: "planned", text: "2027-03-01 · Dinner · Spargelsalat" },
       { area: "plan", action: "planned", text: "2027-03-03 · Dinner · Essen gehen" },
       { area: "shopping", action: "added", text: "500 gram Spargel" },
+      { area: "shopping", action: "edited", text: "1 Bund Petersilie" },
       { area: "pantry", action: "added", text: "Reis" },
     ]);
     // Proposed once, and the id another household holds is not proposed at all.
     expect(result.removals).toEqual([
       { area: "shopping", id: "g-1", version: 1, label: "label of g-1" },
     ]);
-    expect(box.addRecipeToShoppingList).toHaveBeenCalledWith({ recipeId: "r-salad", servings: 4 });
+    expect(box.addRecipesToShoppingList).toHaveBeenCalledWith({
+      recipes: [{ recipeId: "r-salad", servings: 4 }],
+    });
   });
 
   it("sends photos to the vision model with the message", async () => {

@@ -12,6 +12,10 @@ vi.mock("@norish/shared-server/realtime/groceries", () => import("../mocks/realt
 vi.mock("@norish/shared-server/realtime/stores", () => import("../mocks/realtime/stores"));
 vi.mock("@norish/shared-server/realtime/pantry", () => import("../mocks/realtime/pantry"));
 vi.mock("@norish/shared-server/realtime/calendar", () => import("../mocks/realtime/calendar"));
+// No model in tests: the list gets the plain totals.
+vi.mock("@norish/shared-server/assistant/background-model", () => ({
+  backgroundModel: async () => null,
+}));
 
 describe("assistant actions", () => {
   const testBase = new RepositoryTestBase("test_assistant_actions");
@@ -153,39 +157,66 @@ describe("assistant actions", () => {
     expect((await tools.listPantry()).map((f) => f.name)).toEqual(["olive oil"]);
   });
 
-  it("puts a recipe on the shopping list, scaled and without what the Pantry holds", async () => {
+  it("puts several recipes on the list at once: each food once, metric, folded into the list", async () => {
     const tools = await toolsOf(member);
-    const { recipe, foods } = await recipeWith("Spaghetti aglio e olio", 2, [
+    const { recipe: pasta, foods } = await recipeWith("Spaghetti aglio e olio", 2, [
       ["spaghetti", "200", "g"],
       ["olive oil", "4", "tbsp"],
+      ["parsley", "1", "bunch"],
     ]);
+    // A second recipe with the same foods, one of them already on the list.
+    const salad = await helpers.createTestRecipe(member.id, { name: "Pasta salad", servings: 4 });
+
+    await helpers.createTestRecipeIngredients(salad.id, foods.spaghetti!, "metric", {
+      name: "spaghetti, broken",
+      amount: "100",
+      unit: "g",
+    });
+    await helpers.createTestRecipeIngredients(salad.id, foods.parsley!, "metric", {
+      name: "parsley, chopped",
+      amount: "1",
+      unit: "bunch",
+    });
+    // A recipe stored only in US measures comes out in grams.
+    const stew = await helpers.createTestRecipe(member.id, { name: "Stew", servings: 2 });
+    const { ingredientId: potatoes } = await helpers.mintTestFood(
+      helpers.testHouseholdOf(member.id),
+      "potatoes"
+    );
+
+    await helpers.createTestRecipeIngredients(stew.id, potatoes, "us", {
+      name: "potatoes, peeled",
+      amount: "2",
+      unit: "pound",
+    });
+    await (await import("@norish/db")).setActiveSystemForRecipe(stew.id, "us");
+
     const pantry = await (
       await import("../../src/routers/pantry")
     ).pantryRouter.createCaller({ ...(await contextOf(member)), operationId: null } as never);
 
     await pantry.add({ id: crypto.randomUUID(), ingredientId: foods["olive oil"]! });
+    await tools.addToShoppingList([{ name: "parsley", amount: 1, unit: "bunch" }]);
 
-    const added = await tools.addRecipeToShoppingList({ recipeId: recipe.id, servings: 4 });
+    const added = await tools.addRecipesToShoppingList({
+      recipes: [{ recipeId: pasta.id, servings: 4 }, { recipeId: salad.id }, { recipeId: stew.id }],
+    });
 
     expect(added).toMatchObject({
       ok: true,
-      recipe: "Spaghetti aglio e olio",
+      recipes: ["Spaghetti aglio e olio", "Pasta salad", "Stew"],
       inPantry: ["olive oil"],
     });
-    const list = await tools.listShoppingList();
+    const texts = (await tools.listShoppingList()).map((line) => line.text).sort();
 
-    expect(list).toEqual([
-      expect.objectContaining({
-        text: "400 gram spaghetti",
-        done: false,
-        recipe: "Spaghetti aglio e olio",
-      }),
-    ]);
+    // 2 × 200 g for four servings plus 100 g; 2 lb is 907 g, rounded up; parsley from both
+    // recipes (2 + 1) as one line, which the list's own merge folds into the bunch listed.
+    expect(texts).toEqual(["4 bunch parsley", "500 gram spaghetti", "910 gram potatoes"]);
 
     // A recipe that is not there adds nothing.
-    expect(await tools.addRecipeToShoppingList({ recipeId: crypto.randomUUID() })).toMatchObject({
-      ok: false,
-    });
+    expect(
+      await tools.addRecipesToShoppingList({ recipes: [{ recipeId: crypto.randomUUID() }] })
+    ).toMatchObject({ ok: false });
   });
 
   it("adds, edits, ticks off and removes shopping lines", async () => {

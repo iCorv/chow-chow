@@ -26,8 +26,6 @@ import {
   RecipeListInputSchema,
   RecipeUpdateInputSchema,
   searchRecipesByName,
-  setActiveSystemForRecipe,
-  writeConvertedCopy,
 } from "@norish/db";
 import { listCategoryNamesForHousehold } from "@norish/db/repositories/categories";
 import {
@@ -46,11 +44,8 @@ import { lineReadingsOf } from "@norish/shared-server/ingredients/line-readings"
 import { readRecipeNutrition } from "@norish/shared-server/ingredients/nutrition/recipe-nutrition";
 import {
   createResolvedRecipe,
-  lineHousehold,
   updateResolvedRecipe,
-  withResolvedIngredients,
 } from "@norish/shared-server/ingredients/recipe-lines";
-import { writeResolved } from "@norish/shared-server/ingredients/resolver";
 import { trpcLogger as log } from "@norish/shared-server/logger";
 import { withDishColor, withDishColorForUpdate } from "@norish/shared-server/media/dish-color";
 import { mayUsePendingRecipeId } from "@norish/shared-server/media/pending-recipe-media";
@@ -64,7 +59,10 @@ import { announceSharedPlansChanged } from "@norish/shared-server/realtime/calen
 import { announceListsChanged } from "@norish/shared-server/realtime/list-changes";
 import { recipes } from "@norish/shared-server/realtime/recipes";
 import { announceRemovedShareLinks } from "@norish/shared-server/realtime/share-link-events";
-import { convertRecipeMeasurements } from "@norish/shared-server/recipes/measurement-conversion";
+import {
+  ConversionInputError,
+  convertStoredRecipe,
+} from "@norish/shared-server/recipes/convert-stored";
 import { selectWeightedRandomRecipe } from "@norish/shared-server/recipes/randomizer";
 import { FilterMode, SortOrder } from "@norish/shared/contracts";
 import { MAX_OCR_FILES } from "@norish/shared/contracts/uploads";
@@ -692,82 +690,24 @@ const convertMeasurements = authedProcedure
         return recipe;
       })
       .then(async (recipe) => {
-        const original = recipe.originalSystem ?? recipe.systemUsed;
-        const hasCopy = recipe.recipeIngredients.some((ri) => ri.systemUsed === targetSystem);
-
-        // The original is only ever switched back to, and without AI a copy
-        // already there is kept as it is.
-        if (targetSystem === original || (hasCopy && !withAI)) {
-          const result = await setActiveSystemForRecipe(recipe.id, targetSystem, version);
-
-          await publishConverted(result.stale);
-
-          return;
-        }
-
-        // Every conversion starts from the original, never from a copy of it.
-        const source = {
-          ...recipe,
-          systemUsed: original,
-          recipeIngredients: recipe.recipeIngredients.filter((ri) => ri.systemUsed === original),
-          steps: recipe.steps.filter((s) => s.systemUsed === original),
-        };
-
-        // Lines stored under another system than the recipe says would leave
-        // nothing to convert, and writing nothing would delete them.
-        if (source.recipeIngredients.length === 0) {
+        const outcome = await convertStoredRecipe({
+          recipe,
+          target: targetSystem,
+          withAI,
+          version,
+          userId: ctx.user.id,
+          householdId: ctx.householdId,
+        }).catch((error: unknown) => {
           throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Recipe has no ingredients in its original system",
-          });
-        }
-
-        const converted = await (
-          withAI
-            ? import("@norish/shared-server/ai/enrichment/unit-converter").then(
-                ({ convertRecipeDataWithAI }) => convertRecipeDataWithAI(source, targetSystem)
-              )
-            : convertRecipeMeasurements(source, targetSystem, { householdId: ctx.householdId })
-        ).catch((error: unknown) => {
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
+            code: error instanceof ConversionInputError ? "BAD_REQUEST" : "INTERNAL_SERVER_ERROR",
             message:
               error instanceof Error ? error.message : "Conversion failed, please try again.",
           });
         });
 
-        const steps = converted.steps.map((s) => ({
-          ...s,
-          recipeId: recipe.id,
-          systemUsed: targetSystem,
-        }));
-
-        const ingredients = converted.ingredients.map((i) => ({
-          ...i,
-          recipeId: recipe.id,
-          systemUsed: targetSystem,
-        }));
-
-        const result = await writeResolved(
-          async () =>
-            withResolvedIngredients(
-              { recipeIngredients: ingredients },
-              { userId: ctx.user.id, householdId: await lineHousehold(ctx.user.id, recipe.id) }
-            ),
-          (resolved) =>
-            writeConvertedCopy(
-              recipe.id,
-              { from: original, to: targetSystem },
-              version,
-              steps,
-              resolved.recipeIngredients,
-              resolved.ingredientResolutions
-            )
-        );
-
-        if (!result.stale)
+        if (outcome.status === "converted")
           log.info({ userId: ctx.user.id, recipeId, withAI }, "Recipe measurements converted");
-        await publishConverted(result.stale);
+        await publishConverted(outcome.status === "stale");
       })
       .catch((err) => handleRecipeError(ctx, err, "convert recipe measurements", { recipeId }));
 
