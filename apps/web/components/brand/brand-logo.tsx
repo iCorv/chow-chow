@@ -16,7 +16,7 @@ export function BrandLogo({
   priority = false,
 }: BrandLogoProps) {
   // The wordmark is sized by width everywhere it appears, and its intrinsic
-  // ratio (2370:639) does not match the width/height pairs callers ask for.
+  // ratio (2288:512) does not match the width/height pairs callers ask for.
   // Letting the height follow keeps the ratio honest and silences Next's
   // "width or height modified, but not the other" warning.
   const classes = ["h-auto", className].filter(Boolean).join(" ");

@@ -16,29 +16,34 @@ const PUBLIC_DIR = path.resolve(import.meta.dirname, "../public");
 
 // Splash and app must agree on first paint: each scheme pairs the app's
 // --background token (see tooling/tailwind/heroui-theme.css) with the
-// wordmark green on light and the cream the brand uses on dark.
+// wordmark green on light and the cream the brand uses on dark. The mark keeps its colours.
 const SCHEME_COLORS = {
   light: { background: "#F8F3E7", wordmark: "#336640" },
   dark: { background: "#14110D", wordmark: "#FFFEF7" },
 } as const;
+
+/** The logo's wordmark path, the one drawn from the font, carries this marker. */
+const WORDMARK_FILL = '<path fill="#336640" transform=';
 
 async function main() {
   const logo = await readFile(path.join(PUBLIC_DIR, "logo.svg"), "utf8");
   const viewBox = /viewBox="0 0 (\d+) (\d+)"/.exec(logo);
 
   if (!viewBox) throw new Error("public/logo.svg has no viewBox");
+  if (!logo.includes(WORDMARK_FILL)) throw new Error("public/logo.svg has no wordmark path");
 
   const viewBoxWidth = Number(viewBox[1]);
   const viewBoxHeight = Number(viewBox[2]);
-  const wordmarkPaths = [...logo.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
   const images = iosSplashImages();
 
   await mkdir(path.join(PUBLIC_DIR, "brand/splash"), { recursive: true });
 
   for (const { scheme, width, height, url } of images) {
     const colors = SCHEME_COLORS[scheme];
-    const wordmarkHeight = Math.max(72, Math.round(Math.min(width, height) * 0.12));
-    const wordmarkWidth = Math.round((wordmarkHeight * viewBoxWidth) / viewBoxHeight);
+    const svg = logo.replace(WORDMARK_FILL, `<path fill="${colors.wordmark}" transform=`);
+    const src = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    const logoHeight = Math.max(72, Math.round(Math.min(width, height) * 0.12));
+    const logoWidth = Math.round((logoHeight * viewBoxWidth) / viewBoxHeight);
 
     const image = new ImageResponse(
       <div
@@ -51,16 +56,8 @@ async function main() {
           background: colors.background,
         }}
       >
-        <svg
-          height={wordmarkHeight}
-          viewBox={`0 0 ${viewBoxWidth} ${viewBoxHeight}`}
-          width={wordmarkWidth}
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {wordmarkPaths.map((d) => (
-            <path key={d} d={d} fill={colors.wordmark} />
-          ))}
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element -- rendered by next/og, not a page */}
+        <img alt="" height={logoHeight} src={src} width={logoWidth} />
       </div>,
       { width, height }
     );
