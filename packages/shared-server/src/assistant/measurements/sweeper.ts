@@ -14,9 +14,9 @@ import { isAIEnabled } from "../../config/server-config-loader";
 import { aiLogger } from "../../logger";
 import { ConversionInputError, convertStoredRecipe } from "../../recipes/convert-stored";
 
-const PARALLEL = 6;
+const PARALLEL = 12;
 /** Per sweep (once a minute); an AI conversion takes 10–30 s, so a sweep stays a few minutes. */
-const MAX_PER_SWEEP = 48;
+const MAX_PER_SWEEP = 96;
 const MAX_ATTEMPTS = 3;
 
 /** Recipes being converted in this process, so the sweep and an import never both take one. */
