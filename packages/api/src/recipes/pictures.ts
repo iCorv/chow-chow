@@ -7,6 +7,7 @@ import type { RecipeEnrichmentContext } from "@norish/queue/enrichment/coordinat
 import {
   deleteRecipeImagesById,
   isLinkedRecipeWithoutPicture,
+  listLinkedRecipesWithoutPicture,
   listRecipeImagesNamed,
 } from "@norish/db/repositories/recipe-pictures";
 import { enrichRecipe } from "@norish/queue/enrichment/coordinator";
@@ -37,22 +38,33 @@ export async function requestPictureIfMissing(context: RecipeEnrichmentContext):
 export async function replaceStoredPlaceholders(): Promise<void> {
   const stored = await listRecipeImagesNamed([...PLACEHOLDER_IMAGE_FILES]);
 
-  if (stored.length === 0) return;
+  if (stored.length > 0) {
+    const removed = await deleteRecipeImagesById(stored.map((row) => row.imageId));
 
-  const removed = await deleteRecipeImagesById(stored.map((row) => row.imageId));
-  const owners = new Map(stored.map((row) => [row.recipeId, row]));
+    log.info({ removed }, "Removed stored placeholder images");
+  }
+
+  await requestMissingPictures();
+}
+
+/**
+ * Requests a picture for every linked recipe that has none, such as those whose wrong pictures
+ * were removed by hand. Generation that is already queued is not queued twice (same job id).
+ */
+export async function requestMissingPictures(): Promise<void> {
+  const owners = await listLinkedRecipesWithoutPicture();
+
+  if (owners.length === 0) return;
+
   let requested = 0;
 
-  for (const { recipeId, userId, householdId } of owners.values()) {
+  for (const { recipeId, userId, householdId } of owners) {
     try {
       if (await requestPictureIfMissing({ recipeId, userId, householdId })) requested++;
     } catch (err) {
-      log.warn({ err, recipeId }, "Could not request a picture in place of a placeholder");
+      log.warn({ err, recipeId }, "Could not request a picture for a recipe without one");
     }
   }
 
-  log.info(
-    { removed, recipes: owners.size, requested },
-    "Replaced placeholder images with picture requests"
-  );
+  log.info({ recipes: owners.length, requested }, "Requested pictures for recipes without one");
 }

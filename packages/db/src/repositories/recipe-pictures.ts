@@ -61,3 +61,27 @@ export async function deleteRecipeImagesById(imageIds: string[]): Promise<number
 
   return deleted.length;
 }
+
+export interface LinkedRecipeOwner {
+  recipeId: string;
+  userId: string;
+  householdId: string;
+}
+
+/** Every recipe that came from a link and has no picture at all, with its owners. */
+export async function listLinkedRecipesWithoutPicture(): Promise<LinkedRecipeOwner[]> {
+  return await db
+    .select({ recipeId: recipes.id, userId: recipes.userId, householdId: recipes.householdId })
+    .from(recipes)
+    .where(
+      and(
+        isNotNull(recipes.url),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(recipeImages)
+            .where(eq(recipeImages.recipeId, recipes.id))
+        )
+      )
+    );
+}
