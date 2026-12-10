@@ -182,6 +182,21 @@ describe("extractRecipeWithAI", () => {
         expect(imageOption()).toBeUndefined();
       });
 
+      it("takes none of the page's pictures when JSON-LD names only a placeholder", async () => {
+        const wallpaper = {
+          "@type": "ImageObject",
+          url: "https://cooking.nytimes.com/assets/recipe-wallpaper/wallpaper-1200x675.png",
+        };
+
+        await extractRecipeWithAI(PAGE, "recipe-1", {
+          jsonLd: [{ ...RECIPE, image: [wallpaper] }],
+          householdCategories: BUILT_IN_CATEGORIES,
+        });
+
+        expect(imageOption()).toEqual([]);
+        expect(mocked.normalizeExtractionOutput.mock.calls[0]?.[1].imageCandidates).toEqual([]);
+      });
+
       it("takes no one recipe's images when the page holds several", async () => {
         await extractRecipeWithAI(PAGE, "recipe-1", {
           jsonLd: [

@@ -3,6 +3,7 @@ import { asDecisionState, shadowScore } from "@norish/shared-server/ai/enrichmen
 import { AIResponseError } from "@norish/shared-server/ai/runtime/errors";
 import { generateStructured } from "@norish/shared-server/ai/runtime/runtime";
 import { aiLogger } from "@norish/shared-server/logger";
+import { hasOnlyPlaceholderImages } from "@norish/shared-server/media/placeholder-images";
 
 import type { RecipeExtractionOutput } from "./extraction.schema";
 import {
@@ -129,14 +130,16 @@ export async function extractRecipeWithAI(
     criteria: EXTRACTION_FAITHFULNESS_LEVELS,
   });
 
-  // Extract image candidates from HTML
-  const imageCandidates = extractImageCandidates(source, url);
+  // Extract image candidates from HTML. A page whose JSON-LD names only a placeholder has no
+  // photo of the dish: its pictures are other recipes', so the recipe gets a generated one.
+  const noPhoto = hasOnlyPlaceholderImages(onlyRecipe?.image);
+  const imageCandidates = noPhoto ? [] : extractImageCandidates(source, url);
 
   // Normalize using shared normalizer. The recipe's own JSON-LD images lead: the page's
   // pictures also hold other recipes' thumbnails, which no score can tell apart.
   const normalized = await normalizeExtractionOutput(extracted, {
     url,
-    image: hasImage(onlyRecipe?.image) ? onlyRecipe?.image : undefined,
+    image: noPhoto ? [] : hasImage(onlyRecipe?.image) ? onlyRecipe?.image : undefined,
     imageCandidates,
     recipeId,
     videos: recipeVideos(onlyRecipe?.video, extracted.videoUrl, pageVideos),

@@ -18,7 +18,7 @@ vi.mock("@norish/shared-server/logger", () => {
   return { serverLogger: logger, createLogger: () => logger };
 });
 
-const { isPlaceholderImageFile, isPlaceholderImageUrl } =
+const { hasOnlyPlaceholderImages, isPlaceholderImageFile, isPlaceholderImageUrl } =
   await import("@norish/shared-server/media/placeholder-images");
 const { normalizeJsonLdImages } = await import("@norish/shared-server/media/storage");
 
@@ -57,6 +57,16 @@ describe("placeholder images", () => {
     expect(normalizeJsonLdImages([wallpaper("1200x675"), photo]).map((c) => c.url)).toEqual([
       photo,
     ]);
+  });
+
+  it("tells a JSON-LD image of placeholders only from one with a photo", () => {
+    const photo = "https://static01.nyt.com/images/2015/07/07/dining/jam/jam-superJumbo.jpg";
+
+    expect(hasOnlyPlaceholderImages([wallpaper("1200x675"), wallpaper("1200x900")])).toBe(true);
+    expect(hasOnlyPlaceholderImages([wallpaper("1200x675"), photo])).toBe(false);
+    expect(hasOnlyPlaceholderImages(photo)).toBe(false);
+    expect(hasOnlyPlaceholderImages(undefined)).toBe(false);
+    expect(hasOnlyPlaceholderImages([])).toBe(false);
   });
 
   it("recognises a stored placeholder by its file name", () => {

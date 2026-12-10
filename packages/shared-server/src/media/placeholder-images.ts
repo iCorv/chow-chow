@@ -25,6 +25,28 @@ export function isPlaceholderImageUrl(url: string): boolean {
   return PLACEHOLDER_URLS.some((pattern) => pattern.test(url));
 }
 
+/**
+ * Whether a JSON-LD `image` field names only placeholders: the page says it has no photo of the
+ * dish. Its other pictures are then other recipes' thumbnails, so none of them may stand in.
+ */
+export function hasOnlyPlaceholderImages(imageField: unknown): boolean {
+  const urls: string[] = [];
+  const collect = (node: unknown): void => {
+    if (typeof node === "string") urls.push(node);
+    else if (Array.isArray(node)) node.forEach(collect);
+    else if (node && typeof node === "object") {
+      const { url, contentUrl } = node as { url?: unknown; contentUrl?: unknown };
+      const address = url ?? contentUrl;
+
+      if (typeof address === "string") urls.push(address);
+    }
+  };
+
+  collect(imageField);
+
+  return urls.length > 0 && urls.every(isPlaceholderImageUrl);
+}
+
 /** Whether a stored image path (`/recipes/<id>/<name>.jpg`) is a known placeholder. */
 export function isPlaceholderImageFile(imagePath: string): boolean {
   const name = imagePath

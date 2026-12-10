@@ -1,6 +1,6 @@
 {
   "name": "chow-chow",
-  "version": "0.28.2",
+  "version": "0.28.3",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.21.0",
