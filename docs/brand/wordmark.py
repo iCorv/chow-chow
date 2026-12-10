@@ -1,10 +1,10 @@
 """Draws the ChowChow wordmark to outlines (wordmark.json) for generate.mjs.
 
-Fraunces (SIL Open Font License) as the app ships it, at wght 680, opsz 72, SOFT 100, WONK 0:
+Bricolage Grotesque (SIL Open Font License) at wght 800, opsz 96, wdth 100, from
+https://github.com/google/fonts/tree/main/ofl/bricolagegrotesque:
 
-    python3 -m venv /tmp/fv && /tmp/fv/bin/pip install fonttools brotli
-    /tmp/fv/bin/python docs/brand/wordmark.py \
-      node_modules/.pnpm/@fontsource-variable+fraunces@*/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2
+    python3 -m venv /tmp/fv && /tmp/fv/bin/pip install fonttools
+    /tmp/fv/bin/python docs/brand/wordmark.py "BricolageGrotesque[opsz,wdth,wght].ttf"
 """
 
 import json
@@ -18,10 +18,10 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 font = instancer.instantiateVariableFont(
-    TTFont(sys.argv[1]), {"wght": 680, "opsz": 72, "SOFT": 100, "WONK": 0}
+    TTFont(sys.argv[1]), {"wght": 800, "opsz": 96, "wdth": 100}
 )
 glyphs, cmap, hmtx = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
-scale, tracking = 330 / font["head"].unitsPerEm, -6
+scale, tracking = 330 / font["head"].unitsPerEm, -7
 pen, bounds = SVGPathPen(None), BoundsPen(glyphs)
 x = 0.0
 for ch in "ChowChow":

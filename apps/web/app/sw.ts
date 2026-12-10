@@ -11,7 +11,14 @@ import {
   IMAGE_CACHE_NAME,
 } from "@/lib/offline/cache-names";
 import { defaultCache, PAGES_CACHE_NAME } from "@serwist/turbopack/worker";
-import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, Strategy } from "serwist";
+import {
+  CacheFirst,
+  ExpirationPlugin,
+  NetworkOnly,
+  Serwist,
+  StaleWhileRevalidate,
+  Strategy,
+} from "serwist";
 
 import { REACHABILITY_DEADLINE_MS } from "@norish/shared-react/offline/reachability";
 
@@ -147,6 +154,13 @@ const serwist = new Serwist({
     {
       matcher: ({ request, sameOrigin }) => sameOrigin && request.destination === "document",
       handler: new ReachabilityDeadlineDocuments({ cacheName: PAGES_CACHE_NAME.html }),
+    },
+    // The brand's icons and splash screens (not precached): shown from the cache, then refreshed,
+    // so a new logo replaces the old one on the next visit instead of after the image cache's month.
+    {
+      matcher: ({ url, sameOrigin }) =>
+        sameOrigin && url.pathname.startsWith(`${SW_BASE_PATH}/brand/`),
+      handler: new StaleWhileRevalidate({ cacheName: "brand-assets" }),
     },
     // Same-origin images (recipe photos included), cache-first
     // like the hand-rolled sw.js this replaces — but bounded. The old worker
